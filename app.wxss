@@ -1,0 +1,128 @@
+page {
+    min-height: 100%;
+    background: #f2f5fa;
+    color: #0e1b2c;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 28rpx;
+    line-height: 1.5;
+}
+
+button {
+    border-radius: 20rpx;
+}
+
+button::after {
+    border: none;
+}
+
+/* 头像配色（页面内通用） */
+.tone-navy {
+    background: linear-gradient(135deg, #4a0a63, #2a0438);
+}
+
+.tone-pool {
+    background: linear-gradient(135deg, #2a9d8f, #1c7a6e);
+}
+
+.tone-coral {
+    background: linear-gradient(135deg, #ff9a4d, #f0653a);
+}
+
+.tone-mint {
+    background: linear-gradient(135deg, #21c1a5, #0f8f86);
+}
+
+/* 通用三态卡片 */
+.state-card {
+    display: flex;
+    min-height: 320rpx;
+    padding: 48rpx 36rpx;
+    box-sizing: border-box;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 28rpx;
+    background: #ffffff;
+    text-align: center;
+}
+
+.state-title {
+    margin-top: 20rpx;
+    color: #0e1b2c;
+    font-size: 32rpx;
+    font-weight: 600;
+}
+
+.state-desc {
+    margin-top: 12rpx;
+    color: #6b7b93;
+    font-size: 26rpx;
+    line-height: 1.6;
+}
+
+.error-detail {
+    display: block;
+    margin-top: 10rpx;
+    color: #9aa8bd;
+    font-size: 20rpx;
+    line-height: 1.5;
+    word-break: break-all;
+}
+
+.state-icon {
+    display: flex;
+    width: 96rpx;
+    height: 96rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f2e4f8;
+    color: #660874;
+    font-size: 44rpx;
+    font-weight: 700;
+}
+
+.state-icon-error {
+    background: #ffecea;
+    color: #d64545;
+}
+
+/* 登录态只由 login-panel 渲染一张白卡片，避免与外层 state-card 叠成双层卡片 */
+.state-card-login {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    text-align: center;
+}
+
+.spinner {
+    width: 48rpx;
+    height: 48rpx;
+    border: 6rpx solid #e8d6f0;
+    border-top-color: #660874;
+    border-radius: 50%;
+    animation: rathu-spin 0.9s linear infinite;
+}
+
+@keyframes rathu-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ghost-button {
+    margin-top: 28rpx;
+    padding: 0 48rpx;
+    border: 2rpx solid #660874;
+    border-radius: 999rpx;
+    background: #ffffff;
+    color: #660874;
+    font-size: 28rpx;
+    font-weight: 600;
+    line-height: 76rpx;
+}

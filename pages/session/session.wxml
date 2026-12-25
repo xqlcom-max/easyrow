@@ -1,0 +1,277 @@
+<view class="page">
+    <view class="state-card" wx:if="{{viewState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.checking}}</text>
+    </view>
+
+    <view class="state-card state-card-login" wx:elif="{{viewState === 'signed-out'}}">
+        <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.loadingSessions}}</text>
+        <text class="state-desc">{{t.moment}}</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'error'}}">
+        <view class="state-icon state-icon-error">!</view>
+        <text class="state-title">{{t.loadFailed}}</text>
+        <text class="state-desc">{{t.readError}}</text>
+        <text class="error-detail" wx:if="{{errorDetail}}">{{errorDetail}}</text>
+        <button class="ghost-button" bindtap="handleRetry">{{t.retry}}</button>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'notfound'}}">
+        <view class="state-icon">?</view>
+        <text class="state-title">{{t.notfound}}</text>
+        <text class="state-desc">{{t.notfoundDesc}}</text>
+        <button class="ghost-button" bindtap="goHome">{{t.goHome}}</button>
+    </view>
+
+    <block wx:else>
+        <view class="detail-head head-{{s.status}} head-{{s.typeKey}}">
+            <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
+            <view class="dh-top">
+                <text class="dh-date">{{s.dateLabel}}</text>
+                <text class="dh-week">{{s.weekdayLabel}}</text>
+                <text class="dh-pill dh-pill-{{s.status}}">{{s.statusText}}</text>
+            </view>
+            <text class="dh-title">{{s.displayTitle}}</text>
+            <view class="dh-tags">
+                <text class="type-chip {{s.typeBadgeClass}}">{{s.typeBadge}}</text>
+                <text class="dh-boat" wx:if="{{s.isWater}}">{{s.waterMeta}}</text>
+            </view>
+            <text class="dh-en" wx:if="{{s.displayDesc}}">{{s.displayDesc}}</text>
+            <view class="dh-meta">
+                <view class="dh-meta-item">
+                    <text class="dh-meta-k">{{t.time}}</text>
+                    <text class="dh-meta-v">{{s.time}}</text>
+                </view>
+                <view class="dh-meta-item">
+                    <text class="dh-meta-k">{{t.seats}}</text>
+                    <text class="dh-meta-v">{{s.unlimited ? t.unlimitedSeats : (s.used + ' / ' + s.capacity)}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="card">
+            <view class="card-head">
+                <text class="card-title">{{t.seatsCard}}</text>
+                <text class="card-note">{{s.remainingLabel}}</text>
+            </view>
+            <view class="big-bar">
+                <view class="big-bar-fill fill-{{s.status}}" style="width: {{s.percent}}%;"></view>
+            </view>
+            <view class="progress-nums">
+                <view class="pn">
+                    <text class="pn-num">{{s.used}}</text>
+                    <text class="pn-label">{{t.inLabel}}</text>
+                </view>
+                <block wx:if="{{s.unlimited}}">
+                    <view class="pn">
+                        <text class="pn-num pn-num-accent pn-num-unlimited">∞</text>
+                        <text class="pn-label">{{t.unlimitedSeats}}</text>
+                    </view>
+                </block>
+                <block wx:else>
+                    <view class="pn">
+                        <text class="pn-num pn-num-accent">{{s.remaining}}</text>
+                        <text class="pn-label">{{t.leftLabel}}</text>
+                    </view>
+                    <view class="pn">
+                        <text class="pn-num">{{s.capacity}}</text>
+                        <text class="pn-label">{{t.capLabel}}</text>
+                    </view>
+                </block>
+            </view>
+            <text class="limit-note" wx:if="{{s.status === 'full'}}">{{t.fullNote}}</text>
+            <text class="limit-note" wx:elif="{{s.status === 'ended'}}">{{t.endedNote}}</text>
+            <text class="limit-note" wx:elif="{{s.unlimited}}">{{t.unlimitedNote}}</text>
+            <text class="limit-note" wx:else>{{t.openNote}}</text>
+            <text class="demand-note" wx:if="{{s.suggestAdd}}">↗ {{t.suggestAdd}} · {{s.waitingPeopleLabel}}</text>
+        </view>
+
+        <view class="card" wx:if="{{s.coaches.length > 0}}">
+            <view class="card-head">
+                <text class="card-title">{{t.coachesCard}}</text>
+                <text class="card-link" bindtap="goCoaches">{{t.viewIntro}}</text>
+            </view>
+            <view class="coach-list">
+                <view class="coach-item" wx:for="{{s.coaches}}" wx:key="id" bindtap="goCoaches">
+                    <view class="avatar-crown-wrap">
+                        <view class="coach-avatar tone-{{item.tone}}">{{item.initials}}</view>
+                        <text class="crown" wx:if="{{item.isCoach}}">👑</text>
+                    </view>
+                    <text class="coach-name">{{item.name}}<text class="coach-cert" wx:if="{{item.isCoach}}"> · {{t.coachCertified}}</text></text>
+                </view>
+            </view>
+        </view>
+
+        <view class="card">
+            <view class="card-head">
+                <text class="card-title">{{t.roster}}</text>
+                <text class="card-note">{{s.peopleLabel}}</text>
+            </view>
+            <text class="carried" wx:if="{{s.carried > 0}}">{{s.carriedLabel}}</text>
+            <view class="roster-empty" wx:if="{{s.roster.length === 0}}">
+                <text>{{t.rosterEmpty}}</text>
+            </view>
+            <view class="roster-item" wx:for="{{s.roster}}" wx:key="name">
+                <view class="avatar-crown-wrap">
+                    <view class="roster-avatar tone-{{item.tone}}">{{item.initial}}</view>
+                    <text class="crown crown-sm" wx:if="{{item.isCoach}}">👑</text>
+                </view>
+                <text class="roster-name">{{item.name}}</text>
+                <text class="roster-check" wx:if="{{item.checkedIn}}">{{t.checkedInTag}}</text>
+                <text class="roster-me" wx:if="{{item.isMe}}">{{t.me}}</text>
+            </view>
+        </view>
+
+        <!-- 水训签到：负责人出示二维码，已报名学员扫二维码签到 -->
+        <view class="card" wx:if="{{s.isWater}}">
+            <view class="card-head">
+                <text class="card-title">{{t.wcCardTitle}}</text>
+                <text class="card-note">{{s.checkedInLabel}}</text>
+            </view>
+            <text class="wc-hint" wx:if="{{isAdmin}}">{{t.wcAdminHint}}</text>
+            <text class="wc-hint" wx:elif="{{s.isMine}}">{{s.myCheckedIn ? t.wcDoneHint : t.wcScanHint}}</text>
+            <text class="wc-hint" wx:else>{{t.wcGuestHint}}</text>
+            <view class="wc-actions" wx:if="{{(isAdmin && s.status !== 'ended' && !s.archived) || (s.isMine && !s.myCheckedIn && s.status !== 'ended')}}">
+                <button class="wc-btn wc-btn-primary" wx:if="{{isAdmin && s.status !== 'ended' && !s.archived}}" bindtap="openCheckinQr">{{t.wcGenBtn}}</button>
+                <button class="wc-btn wc-btn-scan" wx:if="{{s.isMine && !s.myCheckedIn && s.status !== 'ended'}}" bindtap="scanCheckin">{{t.wcScanBtn}}</button>
+            </view>
+        </view>
+
+        <view class="card" wx:if="{{s.isWater}}">
+            <view class="card-head">
+                <text class="card-title">{{t.lineupCard}}</text>
+                <text class="card-note">{{s.lineupSummary}}</text>
+            </view>
+            <text class="lineup-hint" wx:if="{{!isAdmin}}">{{t.lineupHintUser}}</text>
+            <text class="lineup-hint" wx:if="{{s.lineup.assignedCount === 0 && s.lineup.unassignedCount === 0}}">{{t.lineupEmpty}}</text>
+            <view class="lineup-tools" wx:if="{{isAdmin}}">
+                <view class="mini-btn mini-btn-primary" bindtap="autoLineup">{{t.autoLineup}}</view>
+                <view class="mini-btn" bindtap="clearLineup">{{t.clearLineup}}</view>
+            </view>
+            <view class="boat" wx:for="{{s.lineup.boats}}" wx:for-item="boat" wx:key="no">
+                <view class="boat-head">
+                    <text class="boat-title">{{boat.title}}</text>
+                    <text class="boat-sub">{{boat.type}} · {{boat.typeName}}</text>
+                </view>
+                <view class="seat-row {{seat.member ? 'seat-row-on' : ''}}" wx:for="{{boat.seats}}" wx:for-item="seat" wx:key="key" data-boat="{{boat.no}}" data-seat="{{seat.key}}" bindtap="onSeatTap">
+                    <text class="seat-pos">{{seat.label}}</text>
+                    <block wx:if="{{seat.member}}">
+                        <view class="avatar-crown-wrap">
+                            <view class="roster-avatar tone-{{seat.member.tone}}">{{seat.member.initial}}</view>
+                            <text class="crown crown-sm" wx:if="{{seat.member.isCoach}}">👑</text>
+                        </view>
+                        <text class="seat-name">{{seat.member.name}}</text>
+                        <text class="seat-tag">{{seat.member.sideText}}</text>
+                        <text class="roster-me" wx:if="{{seat.member.isMe}}">{{t.me}}</text>
+                    </block>
+                    <text class="seat-empty" wx:else>{{t.seatEmpty}}</text>
+                </view>
+            </view>
+            <view class="unassigned" wx:if="{{s.lineup.unassigned.length > 0}}">
+                <text class="unassigned-title">{{t.unassignedTitle}} ({{s.lineup.unassigned.length}})</text>
+                <view class="unassigned-list">
+                    <view class="unassigned-item" wx:for="{{s.lineup.unassigned}}" wx:key="bookingId">
+                        <view class="avatar-crown-wrap">
+                            <view class="roster-avatar tone-{{item.tone}}">{{item.initial}}</view>
+                            <text class="crown crown-sm" wx:if="{{item.isCoach}}">👑</text>
+                        </view>
+                        <text class="unassigned-name">{{item.name}}</text>
+                    </view>
+                </view>
+            </view>
+            <text class="lineup-tip" wx:if="{{isAdmin}}">{{t.seatPickHint}}</text>
+        </view>
+
+        <view class="card" wx:if="{{s.waitCount > 0}}">
+            <view class="card-head">
+                <text class="card-title">{{t.waitlistCard}}</text>
+                <text class="card-note">{{s.waitingPeopleLabel}}</text>
+            </view>
+            <view class="roster-empty" wx:if="{{s.waitRoster.length === 0}}">
+                <text>{{t.waitlistEmpty}}</text>
+            </view>
+            <view class="roster-item" wx:for="{{s.waitRoster}}" wx:key="name">
+                <view class="avatar-crown-wrap">
+                    <view class="roster-avatar roster-avatar-wait tone-{{item.tone}}">{{item.initial}}</view>
+                    <text class="crown crown-sm" wx:if="{{item.isCoach}}">👑</text>
+                </view>
+                <text class="roster-name">{{item.name}}</text>
+                <text class="roster-me" wx:if="{{item.isMe}}">{{t.me}}</text>
+            </view>
+        </view>
+
+        <view class="bottom-space"></view>
+
+        <view class="action-bar">
+            <button class="act-btn act-disabled" disabled="true" wx:if="{{s.status === 'ended'}}">{{t.endedBtn}}</button>
+            <block wx:elif="{{s.isMine}}">
+                <view class="act-mine">
+                    <text class="act-mine-t">{{t.mineTag}} · {{myName}}</text>
+                    <text class="act-mine-s" wx:if="{{s.myCheckedIn}}">{{t.checkedInBar}}</text>
+                    <text class="act-mine-s" wx:else>{{t.signedBar}}</text>
+                </view>
+                <button class="act-btn act-ghost" bindtap="handleCancel">{{t.cancelBtn}}</button>
+            </block>
+            <block wx:elif="{{s.isWaiting}}">
+                <view class="act-mine">
+                    <text class="act-mine-t">{{t.waitBtn}} · {{myName}}</text>
+                    <text class="act-mine-s">{{t.waitingBar}}</text>
+                </view>
+                <button class="act-btn act-ghost" bindtap="handleLeaveWait">{{t.cancelWaitBtn}}</button>
+            </block>
+            <button class="act-btn act-wait" bindtap="handleWait" wx:elif="{{s.status === 'full'}}">{{t.waitBtn}}</button>
+            <button class="act-btn act-primary" bindtap="handleJoin" wx:else>{{t.joinBtn}}</button>
+        </view>
+
+        <view class="mask" wx:if="{{seatSheet.open}}" bindtap="closeSeatSheet">
+            <view class="sheet" catchtap="noop">
+                <view class="sheet-head">
+                    <view class="sheet-titles">
+                        <text class="sheet-title">{{t.seatPickTitle}}</text>
+                        <text class="sheet-sub">{{seatSheet.title}}</text>
+                    </view>
+                    <text class="sheet-close" bindtap="closeSeatSheet">{{t.close}}</text>
+                </view>
+                <view class="pick-item {{item.kind === 'remove' ? 'pick-remove' : ''}}" wx:for="{{seatSheet.options}}" wx:key="value" data-kind="{{item.kind}}" data-id="{{item.value}}" bindtap="onSeatPick">
+                    <text class="pick-name">{{item.label}}</text>
+                    <text class="pick-sub">{{item.sub}}</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 水训签到二维码（负责人出示，学员用场次页「扫码签到」扫描） -->
+        <view class="mask qr-mask" wx:if="{{qrOpen}}" bindtap="closeCheckinQr">
+            <view class="qr-card" catchtap="noop">
+                <view class="qr-head">
+                    <view class="sheet-titles">
+                        <text class="sheet-title">{{t.qrTitle}}</text>
+                        <text class="sheet-sub">{{s.dateLabel}} {{s.displayTitle}} · {{s.time}}</text>
+                    </view>
+                    <text class="sheet-close" bindtap="closeCheckinQr">{{t.close}}</text>
+                </view>
+                <view class="qr-box">
+                    <canvas type="2d" id="checkinQr" class="qr-canvas" wx:if="{{qrPayload}}"></canvas>
+                    <view class="qr-state" wx:elif="{{qrLoading}}">
+                        <view class="spinner"></view>
+                        <text class="qr-state-text">{{t.qrGenerating}}</text>
+                    </view>
+                    <view class="qr-state" wx:elif="{{qrError}}">
+                        <text class="qr-state-text qr-error">{{qrError}}</text>
+                    </view>
+                </view>
+                <text class="qr-hint">{{t.qrHint}}</text>
+                <text class="qr-expire" wx:if="{{qrExpireText}}">{{qrExpireText}}</text>
+                <view class="qr-actions">
+                    <button class="wc-btn" bindtap="refreshCheckinQr" disabled="{{qrLoading}}">{{t.qrRefreshBtn}}</button>
+                    <button class="wc-btn wc-btn-primary" bindtap="closeCheckinQr">{{t.close}}</button>
+                </view>
+            </view>
+        </view>
+    </block>
+</view>

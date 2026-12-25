@@ -1,0 +1,296 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 24rpx 28rpx 80rpx;
+}
+
+.intro {
+    position: relative;
+    display: flex;
+    padding: 36rpx 32rpx;
+    flex-direction: column;
+    border-radius: 32rpx;
+    background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
+    box-shadow: 0 14rpx 36rpx rgba(58, 7, 80, 0.22);
+}
+
+.intro-eyebrow {
+    color: #7fd9c4;
+    font-size: 20rpx;
+    font-weight: 600;
+    letter-spacing: 3rpx;
+}
+
+.intro-title {
+    margin-top: 10rpx;
+    color: #ffffff;
+    font-size: 50rpx;
+    font-weight: 700;
+}
+
+.intro-sub {
+    margin-top: 12rpx;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 24rpx;
+    line-height: 1.6;
+}
+
+.coach-card {
+    margin-top: 24rpx;
+    padding: 30rpx 28rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 24rpx rgba(102, 8, 116, 0.06);
+}
+
+.coach-top {
+    display: flex;
+    align-items: center;
+}
+
+.coach-avatar {
+    display: flex;
+    width: 108rpx;
+    height: 108rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 32rpx;
+    color: #ffffff;
+    font-size: 44rpx;
+    font-weight: 700;
+}
+
+.coach-id {
+    display: flex;
+    flex: 1;
+    margin-left: 24rpx;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.coach-name-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.coach-name {
+    color: #0e1b2c;
+    font-size: 36rpx;
+    font-weight: 700;
+}
+
+.coach-role-en {
+    margin-left: 14rpx;
+    color: #8a97ab;
+    font-size: 22rpx;
+}
+
+.coach-role {
+    margin-top: 6rpx;
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.placeholder-badge {
+    display: inline-block;
+    margin-top: 20rpx;
+    padding: 8rpx 18rpx;
+    border-radius: 12rpx;
+    background: #fff3e5;
+    color: #b9691b;
+    font-size: 22rpx;
+}
+
+.tag-row {
+    display: flex;
+    margin-top: 20rpx;
+    flex-wrap: wrap;
+}
+
+.tag {
+    margin: 0 12rpx 12rpx 0;
+    padding: 8rpx 20rpx;
+    border-radius: 999rpx;
+    background: #f5eafa;
+    color: #660874;
+    font-size: 22rpx;
+}
+
+.coach-bio {
+    display: block;
+    margin-top: 14rpx;
+    color: #44556e;
+    font-size: 26rpx;
+    line-height: 1.75;
+}
+
+.coach-sessions {
+    margin-top: 24rpx;
+    padding-top: 22rpx;
+    border-top: 1rpx solid #eef2f8;
+}
+
+.cs-title {
+    color: #8a97ab;
+    font-size: 22rpx;
+    font-weight: 600;
+}
+
+.cs-item {
+    display: flex;
+    margin-top: 14rpx;
+    padding: 18rpx 20rpx;
+    align-items: center;
+    border-radius: 18rpx;
+    background: #f7faff;
+}
+
+.cs-date {
+    width: 250rpx;
+    color: #32435c;
+    font-size: 22rpx;
+}
+
+.cs-name {
+    flex: 1;
+    color: #0e1b2c;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.cs-status {
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+.cs-open {
+    background: #e6f7ef;
+    color: #0f8f5f;
+}
+
+.cs-full {
+    background: #fff0e2;
+    color: #c96a12;
+}
+
+.cs-ended {
+    background: #eef2f8;
+    color: #7d8ca3;
+}
+
+.foot-note {
+    margin-top: 28rpx;
+    padding: 0 12rpx;
+    color: #9aa8bd;
+    font-size: 22rpx;
+    line-height: 1.6;
+    text-align: center;
+}
+
+login-panel {
+    display: block;
+    width: 100%;
+    margin-top: 24rpx;
+}
+
+.lang-toggle {
+    position: absolute;
+    top: 24rpx;
+    right: 24rpx;
+    z-index: 2;
+    min-width: 64rpx;
+    padding: 8rpx 18rpx;
+    color: #ffffff;
+    font-size: 24rpx;
+    font-weight: 700;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2rpx solid rgba(255, 255, 255, 0.45);
+    border-radius: 999rpx;
+}
+
+
+/* ---------- 带训场次折叠（v4.1） ---------- */
+.cs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4rpx 0;
+}
+.cs-head-left {
+    display: flex;
+    align-items: center;
+}
+.cs-count {
+    padding: 2rpx 16rpx;
+    border-radius: 999rpx;
+    background: #f1ecf7;
+    color: #7a6a8c;
+    font-size: 21rpx;
+    font-weight: 600;
+}
+.fold-arrow {
+    margin-left: 14rpx;
+    color: #a695b8;
+    font-size: 34rpx;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+.fold-arrow-closed {
+    transform: rotate(-90deg);
+}
+
+/* 其余场次折叠（v4.8） */
+.cs-rest-toggle {
+    display: flex;
+    margin-top: 16rpx;
+    padding: 16rpx 20rpx;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 16rpx;
+    background: #f7f4fb;
+}
+.cs-rest-label {
+    color: #6b5b7d;
+    font-size: 23rpx;
+    font-weight: 600;
+}
+.cs-rest-act {
+    color: #660874;
+    font-size: 23rpx;
+    font-weight: 600;
+}
+.cs-item-rest {
+    opacity: 0.72;
+}
+
+/* ---------- 教练认证王冠 ---------- */
+.avatar-crown-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.crown {
+    position: absolute;
+    top: -18rpx;
+    right: -12rpx;
+    z-index: 2;
+    font-size: 38rpx;
+    line-height: 1;
+    filter: drop-shadow(0 2rpx 6rpx rgba(0, 0, 0, 0.2));
+}
+
+.coach-cert {
+    margin-left: 12rpx;
+    padding: 4rpx 12rpx;
+    border-radius: 999rpx;
+    background: #fff4d6;
+    color: #a06a00;
+    font-size: 20rpx;
+    font-weight: 600;
+}

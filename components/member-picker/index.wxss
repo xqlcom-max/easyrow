@@ -1,0 +1,273 @@
+.picker-root {
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+}
+
+.picker-mask {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(8, 20, 38, 0.55);
+}
+
+.picker-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    max-height: 78vh;
+    padding: 32rpx 32rpx 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    border-radius: 40rpx 40rpx 0 0;
+    background: #ffffff;
+}
+
+.picker-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.picker-head-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.picker-title {
+    color: #0e1b2c;
+    font-size: 36rpx;
+    font-weight: 700;
+}
+
+.picker-hint {
+    margin-top: 8rpx;
+    color: #6b7b93;
+    font-size: 24rpx;
+    line-height: 1.5;
+}
+
+.picker-close {
+    display: flex;
+    width: 56rpx;
+    height: 56rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f5fb;
+    color: #5b6b82;
+    font-size: 26rpx;
+}
+
+.picker-search {
+    display: flex;
+    margin-top: 24rpx;
+    padding: 0 24rpx;
+    height: 84rpx;
+    align-items: center;
+    border-radius: 24rpx;
+    background: #f1f5fb;
+}
+
+.picker-search-icon {
+    color: #8a97ab;
+    font-size: 34rpx;
+}
+
+.picker-search-input {
+    flex: 1;
+    margin-left: 16rpx;
+    color: #0e1b2c;
+    font-size: 28rpx;
+}
+
+.picker-search-placeholder {
+    color: #9aa8bd;
+}
+
+.picker-scroll {
+    height: 600rpx;
+    margin-top: 12rpx;
+}
+
+.picker-item {
+    display: flex;
+    padding: 22rpx 12rpx;
+    align-items: center;
+    border-bottom: 1rpx solid #eef2f8;
+}
+
+.picker-item-active {
+    border-radius: 20rpx;
+    background: #f9f0fc;
+}
+
+.picker-item-custom {
+    border-radius: 20rpx;
+    background: #fff7ef;
+    border-bottom-color: transparent;
+}
+
+.picker-avatar {
+    display: flex;
+    width: 72rpx;
+    height: 72rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 30rpx;
+    font-weight: 600;
+}
+
+.tone-navy {
+    background: linear-gradient(135deg, #4a0a63, #2a0438);
+}
+
+.tone-pool {
+    background: linear-gradient(135deg, #2a9d8f, #1c7a6e);
+}
+
+.tone-coral {
+    background: linear-gradient(135deg, #ff9a4d, #f0653a);
+}
+
+.tone-mint {
+    background: linear-gradient(135deg, #21c1a5, #0f8f86);
+}
+
+.picker-item-body {
+    display: flex;
+    flex: 1;
+    margin-left: 20rpx;
+    flex-direction: column;
+}
+
+.picker-item-name {
+    color: #0e1b2c;
+    font-size: 30rpx;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.picker-item-sub {
+    margin-top: 6rpx;
+    color: #9a6a3a;
+    font-size: 22rpx;
+}
+
+.picker-item-go {
+    color: #660874;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.picker-item-tag {
+    color: #660874;
+    font-size: 22rpx;
+    font-weight: 600;
+}
+
+.picker-empty {
+    display: flex;
+    padding: 80rpx 20rpx;
+    align-items: center;
+    flex-direction: column;
+}
+
+.picker-empty-title {
+    color: #32435c;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.picker-empty-desc {
+    margin-top: 10rpx;
+    color: #8a97ab;
+    font-size: 24rpx;
+}
+
+.picker-foot {
+    flex-shrink: 0;
+    margin-top: 8rpx;
+    padding: 16rpx 0 calc(28rpx + env(safe-area-inset-bottom));
+    border-top: 1rpx solid #eef2f8;
+}
+
+.picker-register {
+    display: flex;
+    padding: 22rpx 26rpx;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 24rpx;
+    background: #f9f0fc;
+    border: 1rpx solid #ecd9f2;
+}
+
+.picker-register-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.picker-register-t {
+    color: #660874;
+    font-size: 28rpx;
+    font-weight: 700;
+}
+
+.picker-register-s {
+    margin-top: 6rpx;
+    color: #6b7b93;
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.picker-register-go {
+    margin-left: 16rpx;
+    color: #660874;
+    font-size: 40rpx;
+    font-weight: 600;
+}
+
+.picker-start {
+    display: flex;
+    padding: 64rpx 24rpx;
+    align-items: center;
+    flex-direction: column;
+}
+
+.picker-start-icon {
+    display: flex;
+    width: 96rpx;
+    height: 96rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f3e7f8;
+    color: #660874;
+    font-size: 52rpx;
+}
+
+.picker-start-title {
+    margin-top: 20rpx;
+    color: #32435c;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.picker-start-desc {
+    margin-top: 10rpx;
+    color: #8a97ab;
+    font-size: 24rpx;
+    line-height: 1.6;
+    text-align: center;
+}

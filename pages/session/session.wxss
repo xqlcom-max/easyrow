@@ -1,0 +1,805 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 24rpx 28rpx 40rpx;
+}
+
+/* 场次头卡 */
+.detail-head {
+    position: relative;
+    display: flex;
+    padding: 24rpx 28rpx 22rpx;
+    flex-direction: column;
+    border-radius: 28rpx;
+    background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
+    box-shadow: 0 14rpx 36rpx rgba(58, 7, 80, 0.22);
+}
+
+/* 日期标签配色：力量训练 Pantone 7424C，水训 Pantone 871C，陆上品牌紫 */
+.detail-head.head-strength {
+    background: linear-gradient(140deg, #A62E63 0%, #E24585 58%, #B83269 100%);
+}
+
+.detail-head.head-water {
+    background: linear-gradient(140deg, #5F5334 0%, #84754E 58%, #6B5D3D 100%);
+}
+
+.detail-head.head-land {
+    background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
+}
+
+.detail-head.head-ended {
+    background: linear-gradient(140deg, #4a5b75 0%, #64758f 100%);
+    box-shadow: none;
+}
+
+.dh-top {
+    display: flex;
+    align-items: center;
+    padding-right: 104rpx;
+}
+
+.dh-date {
+    color: #ffffff;
+    font-size: 46rpx;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.dh-week {
+    margin-left: 12rpx;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 24rpx;
+}
+
+.dh-pill {
+    margin-left: auto;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    font-size: 19rpx;
+    font-weight: 600;
+}
+
+.dh-pill-open {
+    background: #35d39a;
+    color: #063a26;
+}
+
+.dh-pill-full {
+    background: #ffb15c;
+    color: #5c3200;
+}
+
+.dh-pill-ended {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+.dh-title {
+    margin-top: 10rpx;
+    color: #ffffff;
+    font-size: 36rpx;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.dh-en {
+    margin-top: 2rpx;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 22rpx;
+    line-height: 1.4;
+}
+
+.dh-meta {
+    display: flex;
+    margin-top: 14rpx;
+}
+
+.dh-meta-item {
+    display: flex;
+    flex: 1;
+    padding-right: 20rpx;
+    flex-direction: column;
+}
+
+.dh-meta-k {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 19rpx;
+}
+
+.dh-meta-v {
+    margin-top: 2rpx;
+    color: #ffffff;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+/* 卡片 */
+.card {
+    margin-top: 24rpx;
+    padding: 30rpx 28rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 24rpx rgba(102, 8, 116, 0.06);
+}
+
+.card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.card-title {
+    color: #0e1b2c;
+    font-size: 30rpx;
+    font-weight: 700;
+}
+
+.card-note {
+    color: #7d8ca3;
+    font-size: 24rpx;
+}
+
+.card-link {
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+/* 进度 */
+.big-bar {
+    height: 20rpx;
+    margin-top: 24rpx;
+    overflow: hidden;
+    border-radius: 999rpx;
+    background: #eef2f8;
+}
+
+.big-bar-fill {
+    height: 100%;
+    border-radius: 999rpx;
+    background: linear-gradient(90deg, #9b3fb8, #660874);
+}
+
+.fill-full {
+    background: linear-gradient(90deg, #ffb15c, #f08a24);
+}
+
+.fill-ended {
+    background: #c8d3e2;
+}
+
+.progress-nums {
+    display: flex;
+    margin-top: 22rpx;
+}
+
+.pn {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    flex-direction: column;
+}
+
+.pn-num {
+    color: #0e1b2c;
+    font-size: 40rpx;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.pn-num-accent {
+    color: #660874;
+}
+
+.pn-label {
+    margin-top: 4rpx;
+    color: #8a97ab;
+    font-size: 20rpx;
+}
+
+.limit-note {
+    display: block;
+    margin-top: 20rpx;
+    padding: 16rpx 20rpx;
+    border-radius: 16rpx;
+    background: #f3f7fd;
+    color: #4a5b75;
+    font-size: 22rpx;
+    line-height: 1.6;
+}
+
+/* 教练 */
+.coach-list {
+    display: flex;
+    margin-top: 20rpx;
+    flex-wrap: wrap;
+}
+
+.coach-item {
+    display: flex;
+    margin: 0 28rpx 12rpx 0;
+    align-items: center;
+}
+
+.coach-avatar {
+    display: flex;
+    width: 64rpx;
+    height: 64rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.coach-name {
+    margin-left: 14rpx;
+    color: #32435c;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+/* 名单 */
+.carried {
+    display: block;
+    margin-top: 18rpx;
+    padding: 16rpx 20rpx;
+    border-radius: 16rpx;
+    background: #f3f7fd;
+    color: #4a5b75;
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.roster-empty {
+    margin-top: 18rpx;
+    padding: 24rpx 0;
+    color: #9aa8bd;
+    font-size: 24rpx;
+    text-align: center;
+}
+
+.roster-item {
+    display: flex;
+    margin-top: 18rpx;
+    align-items: center;
+}
+
+.roster-avatar {
+    display: flex;
+    width: 56rpx;
+    height: 56rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.roster-name {
+    flex: 1;
+    margin-left: 16rpx;
+    color: #1f2f47;
+    font-size: 28rpx;
+}
+
+.roster-me {
+    padding: 4rpx 16rpx;
+    border-radius: 999rpx;
+    background: #f2e4f8;
+    color: #660874;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+.bottom-space {
+    height: 180rpx;
+}
+
+/* 底部操作条 */
+.action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
+    align-items: center;
+    border-top: 1rpx solid #eef2f8;
+    background: rgba(255, 255, 255, 0.98);
+}
+
+.act-btn {
+    flex: 1;
+    height: 92rpx;
+    border-radius: 999rpx;
+    font-size: 30rpx;
+    font-weight: 600;
+    line-height: 92rpx;
+}
+
+.act-primary {
+    background: linear-gradient(135deg, #7a2a98, #660874);
+    color: #ffffff;
+    box-shadow: 0 10rpx 24rpx rgba(102, 8, 116, 0.28);
+}
+
+.act-ghost {
+    flex: 0 0 260rpx;
+    margin-left: 20rpx;
+    border: 2rpx solid #f0b4b0;
+    background: #fff6f5;
+    color: #d64545;
+}
+
+.act-disabled {
+    background: #e6ecf5;
+    color: #8a99af;
+}
+
+.act-mine {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.act-mine-t {
+    color: #0f8f5f;
+    font-size: 30rpx;
+    font-weight: 700;
+}
+
+.act-mine-s {
+    margin-top: 2rpx;
+    color: #8a97ab;
+    font-size: 22rpx;
+}
+
+login-panel {
+    display: block;
+    width: 100%;
+    margin-top: 24rpx;
+}
+
+.lang-toggle {
+    position: absolute;
+    top: 18rpx;
+    right: 20rpx;
+    z-index: 2;
+    min-width: 56rpx;
+    padding: 6rpx 14rpx;
+    color: #ffffff;
+    font-size: 22rpx;
+    font-weight: 700;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2rpx solid rgba(255, 255, 255, 0.45);
+    border-radius: 999rpx;
+}
+
+.demand-note {
+    display: block;
+    margin-top: 16rpx;
+    color: #b45309;
+    font-size: 23rpx;
+    font-weight: 600;
+}
+
+.act-wait {
+    color: #ffffff;
+    background: #8a5a99;
+}
+
+.roster-avatar-wait {
+    opacity: 0.72;
+}
+
+/* ---------- 类型标签（水上 / 陆上） ---------- */
+.dh-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8rpx;
+}
+
+.type-chip {
+    padding: 4rpx 16rpx;
+    border-radius: 999rpx;
+    font-size: 20rpx;
+    font-weight: 700;
+}
+
+.type-chip-water {
+    color: #f3e7c4;
+    background: rgba(132, 117, 78, 0.42);
+}
+
+.type-chip-strength {
+    color: #ffd3e5;
+    background: rgba(226, 69, 133, 0.38);
+}
+
+.type-chip-land {
+    color: #dce3ee;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.dh-boat {
+    margin-left: 12rpx;
+    color: #e4d7ee;
+    font-size: 21rpx;
+}
+
+/* ---------- 配艇卡片 ---------- */
+.lineup-hint {
+    display: block;
+    margin-bottom: 14rpx;
+    color: #7c7290;
+    font-size: 23rpx;
+    line-height: 1.6;
+}
+
+.lineup-tools {
+    display: flex;
+    margin-bottom: 16rpx;
+}
+
+.mini-btn {
+    padding: 12rpx 30rpx;
+    margin-right: 16rpx;
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 600;
+    background: #f3e6f8;
+    border-radius: 999rpx;
+}
+
+.mini-btn-primary {
+    color: #ffffff;
+    background: #660874;
+}
+
+.boat {
+    margin-bottom: 18rpx;
+    padding: 16rpx 18rpx 8rpx;
+    background: #f8f6fb;
+    border-radius: 20rpx;
+}
+
+.boat-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6rpx;
+}
+
+.boat-title {
+    color: #2c1640;
+    font-size: 26rpx;
+    font-weight: 700;
+}
+
+.boat-sub {
+    color: #8a97ab;
+    font-size: 21rpx;
+}
+
+.seat-row {
+    display: flex;
+    align-items: center;
+    padding: 12rpx 8rpx;
+    border-bottom: 1rpx solid #efeaf5;
+}
+
+.seat-row:last-child {
+    border-bottom: none;
+}
+
+.seat-pos {
+    width: 150rpx;
+    color: #6b7b93;
+    font-size: 23rpx;
+    font-weight: 600;
+}
+
+.seat-name {
+    margin-left: 14rpx;
+    color: #0e1b2c;
+    font-size: 25rpx;
+    font-weight: 600;
+}
+
+.seat-tag {
+    margin-left: 12rpx;
+    padding: 2rpx 14rpx;
+    color: #1c7d72;
+    font-size: 20rpx;
+    background: #dff5f1;
+    border-radius: 999rpx;
+}
+
+.seat-empty {
+    margin-left: 14rpx;
+    color: #b9b0c6;
+    font-size: 23rpx;
+}
+
+.unassigned {
+    margin-top: 8rpx;
+    padding-top: 14rpx;
+    border-top: 1rpx solid #f1ecf5;
+}
+
+.unassigned-title {
+    display: block;
+    margin-bottom: 10rpx;
+    color: #6b7b93;
+    font-size: 23rpx;
+    font-weight: 600;
+}
+
+.unassigned-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.unassigned-item {
+    display: flex;
+    align-items: center;
+    margin: 0 20rpx 12rpx 0;
+}
+
+.unassigned-name {
+    margin-left: 8rpx;
+    color: #32435c;
+    font-size: 23rpx;
+}
+
+.lineup-tip {
+    display: block;
+    margin-top: 12rpx;
+    color: #a39ab3;
+    font-size: 21rpx;
+    line-height: 1.5;
+}
+
+/* ---------- 艇位选择弹层 ---------- */
+.mask {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(20, 10, 30, 0.45);
+}
+
+.sheet {
+    width: 100%;
+    max-height: 80vh;
+    padding: 30rpx 32rpx 40rpx;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 32rpx 32rpx 0 0;
+}
+
+.sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18rpx;
+}
+
+.sheet-titles {
+    flex: 1;
+    min-width: 0;
+    padding-right: 20rpx;
+}
+
+.sheet-title {
+    display: block;
+    color: #0e1b2c;
+    font-size: 31rpx;
+    font-weight: 700;
+}
+
+.sheet-sub {
+    display: block;
+    margin-top: 6rpx;
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.sheet-close {
+    color: #6b7b93;
+    font-size: 26rpx;
+}
+
+.pick-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22rpx 4rpx;
+    border-bottom: 1rpx solid #f1ecf5;
+}
+
+.pick-name {
+    color: #0e1b2c;
+    font-size: 27rpx;
+    font-weight: 600;
+}
+
+.pick-sub {
+    color: #8a97ab;
+    font-size: 22rpx;
+}
+
+.pick-remove .pick-name {
+    color: #d64545;
+}
+
+/* ---------- 教练认证王冠 ---------- */
+.avatar-crown-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.crown {
+    position: absolute;
+    top: -18rpx;
+    right: -12rpx;
+    z-index: 2;
+    font-size: 28rpx;
+    line-height: 1;
+    filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.25));
+}
+
+.crown-sm {
+    top: -12rpx;
+    right: -8rpx;
+    font-size: 22rpx;
+}
+
+.coach-cert {
+    color: #b45309;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+/* ---------- v4.12：签到标记 ---------- */
+.roster-check {
+    margin-left: 10rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    background: #e3f6ef;
+    color: #1c8a6d;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+/* ---------- 水训扫码签到 ---------- */
+.wc-hint {
+    display: block;
+    margin: 4rpx 0 14rpx;
+    color: #7c8aa0;
+    font-size: 23rpx;
+    line-height: 1.55;
+}
+.wc-actions {
+    display: flex;
+    padding-bottom: 10rpx;
+}
+.wc-btn {
+    flex: 1;
+    height: 76rpx;
+    line-height: 76rpx;
+    margin: 0 12rpx 0 0;
+    padding: 0 24rpx;
+    border-radius: 999rpx;
+    color: #660874;
+    font-size: 26rpx;
+    font-weight: 600;
+    text-align: center;
+    background: #f3eaf6;
+}
+.wc-btn:last-child {
+    margin-right: 0;
+}
+.wc-btn::after {
+    border: none;
+}
+.wc-btn[disabled] {
+    opacity: 0.6;
+    color: #660874;
+    background: #f3eaf6;
+}
+.wc-btn-primary {
+    color: #ffffff;
+    background: linear-gradient(135deg, #660874, #43065a);
+}
+.wc-btn-scan {
+    color: #ffffff;
+    background: linear-gradient(135deg, #84754E, #5F5334);
+}
+
+/* 签到二维码弹层：居中卡片，避开底部标签栏与操作条 */
+.qr-mask {
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 40rpx;
+    box-sizing: border-box;
+}
+.qr-card {
+    width: 100%;
+    max-width: 620rpx;
+    padding: 32rpx 32rpx 28rpx;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 32rpx;
+}
+.qr-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18rpx;
+}
+.qr-box {
+    display: flex;
+    width: 480rpx;
+    height: 480rpx;
+    margin: 10rpx auto 18rpx;
+    padding: 14rpx;
+    align-items: center;
+    justify-content: center;
+    box-sizing: content-box;
+    background: #ffffff;
+    border: 2rpx solid #ece6f2;
+    border-radius: 24rpx;
+}
+.qr-canvas {
+    width: 480rpx;
+    height: 480rpx;
+}
+.qr-state {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+}
+.qr-state-text {
+    margin-top: 14rpx;
+    color: #7c8aa0;
+    font-size: 24rpx;
+    line-height: 1.5;
+    text-align: center;
+}
+.qr-error {
+    color: #d64545;
+}
+.qr-hint {
+    display: block;
+    color: #5b6b82;
+    font-size: 24rpx;
+    line-height: 1.55;
+    text-align: center;
+}
+.qr-expire {
+    display: block;
+    margin-top: 8rpx;
+    color: #8a7440;
+    font-size: 22rpx;
+    text-align: center;
+}
+.qr-actions {
+    display: flex;
+    margin-top: 24rpx;
+}

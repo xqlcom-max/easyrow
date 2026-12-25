@@ -1,0 +1,1083 @@
+/* 划船数据页（Concept2 PM5）：与全站统一的浅色紫色品牌风格 */
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 24rpx 28rpx 170rpx;
+}
+
+/* ---------- 顶部头图 ---------- */
+.hero {
+    position: relative;
+    display: flex;
+    padding: 34rpx 34rpx 30rpx;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 36rpx;
+    background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
+    box-shadow: 0 16rpx 40rpx rgba(58, 7, 80, 0.25);
+}
+
+.hero-deco {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.hero-deco-a {
+    width: 280rpx;
+    height: 280rpx;
+    right: -80rpx;
+    top: -110rpx;
+}
+
+.hero-deco-b {
+    width: 200rpx;
+    height: 200rpx;
+    right: 110rpx;
+    bottom: -110rpx;
+    background: rgba(42, 157, 143, 0.2);
+}
+
+.hero-top {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    z-index: 1;
+}
+
+.brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+}
+
+.brand-mark {
+    display: flex;
+    width: 82rpx;
+    height: 82rpx;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24rpx;
+    background: linear-gradient(135deg, #ff7a4d, #e8410f);
+    color: #ffffff;
+    font-size: 34rpx;
+    font-weight: 800;
+    box-shadow: 0 10rpx 24rpx rgba(232, 65, 15, 0.35);
+}
+
+.brand-text {
+    display: flex;
+    margin-left: 20rpx;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.hero-eyebrow {
+    color: #7fd9c4;
+    font-size: 20rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.hero-title {
+    margin-top: 6rpx;
+    color: #ffffff;
+    font-size: 44rpx;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.lang-toggle {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+    padding: 8rpx 22rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.16);
+    color: #f3e8f8;
+    font-size: 22rpx;
+    font-weight: 700;
+}
+
+/* 连接状态药丸 */
+.status-row {
+    position: relative;
+    display: flex;
+    margin-top: 24rpx;
+    z-index: 1;
+}
+
+.status-pill {
+    display: inline-flex;
+    padding: 8rpx 24rpx;
+    align-items: center;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 22rpx;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 12rpx;
+    height: 12rpx;
+    margin-right: 12rpx;
+    border-radius: 50%;
+    background: #cbb8d9;
+}
+
+.status-scanning .status-dot,
+.status-connecting .status-dot {
+    background: #ffb26b;
+    animation: pm5-pulse 1.1s ease-in-out infinite;
+}
+
+.status-connected .status-dot {
+    background: #5ee6b5;
+}
+
+.status-error .status-dot {
+    background: #ff9b9b;
+}
+
+@keyframes pm5-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* ---------- 通用卡片 ---------- */
+.card {
+    margin-top: 20rpx;
+    padding: 28rpx 30rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 24rpx rgba(102, 8, 116, 0.06);
+}
+
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-title {
+    color: #0e1b2c;
+    font-size: 29rpx;
+    font-weight: 700;
+}
+
+.card-note {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+    color: #8a97ab;
+    font-size: 22rpx;
+}
+
+.card-sub {
+    display: block;
+    margin-top: 6rpx;
+    color: #7c8aa0;
+    font-size: 22rpx;
+    line-height: 1.55;
+}
+
+/* ---------- 今日陆上训练签到 ---------- */
+.checkin-card {
+    margin-top: 22rpx;
+}
+
+.checkin-empty {
+    margin-top: 16rpx;
+    padding: 22rpx 20rpx;
+    border-radius: 20rpx;
+    background: #f6f8fb;
+    color: #8a97ab;
+    font-size: 24rpx;
+    text-align: center;
+}
+
+.checkin-row {
+    display: flex;
+    margin-top: 16rpx;
+    padding: 18rpx 20rpx;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 20rpx;
+    background: #f8f6fb;
+}
+
+.checkin-info {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.checkin-name {
+    color: #1f2f47;
+    font-size: 27rpx;
+    font-weight: 600;
+}
+
+.checkin-time {
+    margin-top: 4rpx;
+    color: #8a97ab;
+    font-size: 21rpx;
+}
+
+.checkin-tag {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+    padding: 6rpx 18rpx;
+    border-radius: 999rpx;
+    font-size: 21rpx;
+    font-weight: 600;
+}
+
+.checkin-checked {
+    background: #e3f6ef;
+    color: #1c8a6d;
+}
+
+.checkin-booked {
+    background: #fff3e0;
+    color: #b45309;
+}
+
+.checkin-none {
+    background: #eef2f8;
+    color: #6b7b93;
+}
+
+.checkin-banner {
+    margin-top: 16rpx;
+    padding: 16rpx 20rpx;
+    border-radius: 18rpx;
+    font-size: 23rpx;
+    line-height: 1.5;
+}
+
+.checkin-banner-ok {
+    background: #e3f6ef;
+    color: #1c8a6d;
+}
+
+.checkin-banner-warn {
+    background: #ffecea;
+    color: #d64545;
+}
+
+.checkin-banner-muted {
+    background: #f4f6fa;
+    color: #6b7b93;
+}
+
+/* ---------- 未连接引导 ---------- */
+.connect-card {
+    display: flex;
+    padding: 44rpx 32rpx 38rpx;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.hint-icon {
+    font-size: 74rpx;
+    line-height: 1;
+}
+
+.hint-title {
+    margin-top: 20rpx;
+    color: #0e1b2c;
+    font-size: 32rpx;
+    font-weight: 700;
+}
+
+.hint-desc {
+    margin-top: 12rpx;
+    color: #6b7b93;
+    font-size: 24rpx;
+    line-height: 1.6;
+}
+
+.btn-primary {
+    width: 100%;
+    height: 88rpx;
+    margin-top: 32rpx;
+    padding: 0;
+    border-radius: 999rpx;
+    background: linear-gradient(135deg, #7a0f8c, #560a63);
+    color: #ffffff;
+    font-size: 28rpx;
+    font-weight: 700;
+    line-height: 88rpx;
+    box-shadow: 0 10rpx 24rpx rgba(102, 8, 116, 0.22);
+}
+
+.btn-primary::after {
+    border: none;
+}
+
+.btn-disabled {
+    background: #d9cfe0;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.btn-ghost {
+    width: 100%;
+    height: 84rpx;
+    margin-top: 26rpx;
+    padding: 0;
+    border: 2rpx solid #660874;
+    border-radius: 999rpx;
+    background: #ffffff;
+    color: #660874;
+    font-size: 26rpx;
+    font-weight: 600;
+    line-height: 80rpx;
+}
+
+.btn-ghost::after {
+    border: none;
+}
+
+/* 搜索提示：ErgData 占用与定位权限是搜不到的最常见原因 */
+.scan-hint {
+    width: 100%;
+    margin-top: 24rpx;
+    padding: 16rpx 20rpx;
+    border-radius: 18rpx;
+    background: #f8f6fb;
+    color: #6b7b93;
+    font-size: 22rpx;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.scan-empty {
+    width: 100%;
+    margin-top: 16rpx;
+    padding: 18rpx 20rpx;
+    border-radius: 18rpx;
+    background: #fff7e6;
+    color: #b45309;
+    font-size: 22rpx;
+    line-height: 1.6;
+    text-align: left;
+}
+
+/* 设备列表 */
+.device-list {
+    width: 100%;
+    margin-top: 30rpx;
+    text-align: left;
+}
+
+.list-label {
+    display: block;
+    color: #8a97ab;
+    font-size: 22rpx;
+}
+
+.device-item {
+    display: flex;
+    margin-top: 14rpx;
+    padding: 22rpx 20rpx;
+    align-items: center;
+    border: 2rpx solid #eef1f6;
+    border-radius: 20rpx;
+    background: #f8fafc;
+}
+
+.device-icon {
+    width: 60rpx;
+    font-size: 34rpx;
+}
+
+.device-info {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.device-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.device-name {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #1f2f47;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.device-kind {
+    flex-shrink: 0;
+    margin-left: 12rpx;
+    padding: 2rpx 12rpx;
+    border-radius: 999rpx;
+    background: #eef2f8;
+    color: #6b7b93;
+    font-size: 19rpx;
+}
+
+.device-kind-likely {
+    background: #ede4f2;
+    color: #660874;
+    font-weight: 600;
+}
+
+.device-rssi {
+    margin-top: 4rpx;
+    color: #8a97ab;
+    font-size: 21rpx;
+}
+
+.device-arrow {
+    margin-left: 12rpx;
+    color: #b3bfce;
+    font-size: 36rpx;
+    line-height: 1;
+}
+
+/* ---------- 已连接：实时数据 ---------- */
+.pace-card {
+    margin-top: 20rpx;
+    padding: 34rpx 34rpx 30rpx;
+    border-radius: 32rpx;
+    background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
+    box-shadow: 0 14rpx 34rpx rgba(58, 7, 80, 0.22);
+}
+
+.pace-label {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 22rpx;
+}
+
+.pace-value {
+    display: block;
+    margin-top: 6rpx;
+    color: #ffffff;
+    font-size: 112rpx;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2rpx;
+}
+
+.pace-sub {
+    display: flex;
+    margin-top: 8rpx;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 22rpx;
+}
+
+.pace-sub .divider {
+    margin: 0 12rpx;
+    opacity: 0.5;
+}
+
+/* 四宫格 */
+.grid {
+    display: flex;
+    margin: 18rpx -8rpx 0;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.metric {
+    display: flex;
+    box-sizing: border-box;
+    width: calc(50% - 8rpx);
+    margin-bottom: 16rpx;
+    padding: 22rpx 24rpx;
+    flex-direction: column;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 20rpx rgba(102, 8, 116, 0.05);
+}
+
+.metric-icon {
+    font-size: 30rpx;
+    line-height: 1;
+}
+
+.metric-label {
+    margin-top: 10rpx;
+    color: #8a97ab;
+    font-size: 21rpx;
+}
+
+.metric-value {
+    margin-top: 4rpx;
+    color: #0e1b2c;
+    font-size: 48rpx;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.metric-value .unit,
+.data-value .unit {
+    margin-left: 6rpx;
+    color: #8a97ab;
+    font-size: 21rpx;
+    font-weight: 400;
+}
+
+/* 数据卡 */
+.data-card {
+    margin-top: 4rpx;
+    padding: 6rpx 30rpx;
+}
+
+.data-row {
+    display: flex;
+    padding: 20rpx 0;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1rpx solid #f1ecf5;
+}
+
+.data-row:last-child {
+    border-bottom: none;
+}
+
+.data-label {
+    color: #6b7b93;
+    font-size: 24rpx;
+}
+
+.data-value {
+    color: #1f2f47;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.save-btn {
+    margin-top: 22rpx;
+}
+
+.save-hint {
+    display: block;
+    margin-top: 14rpx;
+    color: #8a97ab;
+    font-size: 22rpx;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.disconnect-btn {
+    margin-top: 22rpx;
+    border-color: #e7b7b7;
+    background: #fff8f8;
+    color: #d64545;
+}
+
+/* ---------- 能力画像 ---------- */
+.ability-card {
+    margin-top: 22rpx;
+}
+
+.ab-row {
+    display: flex;
+    margin-top: 14rpx;
+    align-items: center;
+}
+
+.ab-row:first-of-type {
+    margin-top: 18rpx;
+}
+
+.ab-label {
+    width: 96rpx;
+    flex-shrink: 0;
+    color: #4a5b75;
+    font-size: 23rpx;
+}
+
+.ab-bar {
+    flex: 1;
+    height: 12rpx;
+    overflow: hidden;
+    border-radius: 999rpx;
+    background: #f1ecf5;
+}
+
+.ab-fill {
+    height: 100%;
+    border-radius: 999rpx;
+    background: linear-gradient(90deg, #7a0f8c, #660874);
+}
+
+.ab-num {
+    width: 46rpx;
+    flex-shrink: 0;
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 700;
+    text-align: right;
+}
+
+.ab-foot {
+    display: flex;
+    margin-top: 18rpx;
+    padding-top: 16rpx;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1rpx solid #f1ecf5;
+}
+
+.ab-avg {
+    color: #2c1640;
+    font-size: 28rpx;
+    font-weight: 700;
+}
+
+.ab-pm5 {
+    color: #2a9d8f;
+    font-size: 22rpx;
+    font-weight: 600;
+}
+
+.ab-delta {
+    display: block;
+    margin-top: 10rpx;
+    color: #2a9d8f;
+    font-size: 23rpx;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* ---------- 训练日志 ---------- */
+.log-item {
+    padding: 18rpx 0;
+    border-bottom: 1rpx solid #f1ecf5;
+}
+
+.log-item:last-child {
+    padding-bottom: 4rpx;
+    border-bottom: none;
+}
+
+.log-top {
+    display: flex;
+    align-items: center;
+}
+
+.log-date {
+    flex-shrink: 0;
+    color: #8a97ab;
+    font-size: 22rpx;
+}
+
+.log-main {
+    flex: 1;
+    min-width: 0;
+    margin-left: 14rpx;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #1f2f47;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.log-pace {
+    flex-shrink: 0;
+    margin-left: 12rpx;
+    color: #660874;
+    font-size: 26rpx;
+    font-weight: 700;
+}
+
+.log-sub {
+    display: block;
+    margin-top: 6rpx;
+    color: #8a97ab;
+    font-size: 21rpx;
+}
+
+.logs-empty {
+    display: block;
+    margin-top: 16rpx;
+    padding: 24rpx 20rpx;
+    border-radius: 20rpx;
+    background: #f6f8fb;
+    color: #8a97ab;
+    font-size: 24rpx;
+    text-align: center;
+}
+
+/* ---------- 连接日志 ---------- */
+.conn-log-card {
+    background: #fbfcfe;
+    box-shadow: none;
+    border: 2rpx solid #eef1f6;
+}
+
+.conn-log-line {
+    padding: 6rpx 0;
+    color: #8a97ab;
+    font-size: 20rpx;
+    line-height: 1.5;
+    word-break: break-all;
+}
+
+.conn-log-line:first-of-type {
+    margin-top: 10rpx;
+}
+
+/* ---------- 个性化训练方案 ---------- */
+.plan-edit {
+    flex-shrink: 0;
+    padding: 8rpx 20rpx;
+    border-radius: 24rpx;
+    background: #f3eaf6;
+    color: #660874;
+    font-size: 22rpx;
+    font-weight: 600;
+}
+
+.plan-base {
+    display: flex;
+    align-items: baseline;
+    margin-top: 18rpx;
+}
+
+.plan-base-label {
+    flex: 1;
+    color: #5b6b82;
+    font-size: 24rpx;
+}
+
+.plan-base-pace {
+    color: #660874;
+    font-size: 44rpx;
+    font-weight: 800;
+    letter-spacing: 1rpx;
+}
+
+.plan-base-unit {
+    margin-left: 6rpx;
+    color: #8a97ab;
+    font-size: 20rpx;
+}
+
+.plan-source {
+    display: block;
+    margin-top: 4rpx;
+    color: #9aa6b8;
+    font-size: 20rpx;
+}
+
+.plan-zones {
+    margin-top: 18rpx;
+    border: 2rpx solid #eef1f6;
+    border-radius: 18rpx;
+    overflow: hidden;
+}
+
+.plan-zone-head,
+.plan-zone-row {
+    display: flex;
+    align-items: center;
+    padding: 14rpx 18rpx;
+}
+
+.plan-zone-head {
+    background: #f8f5fa;
+}
+
+.pz-col-name {
+    flex: 1;
+    color: #8a97ab;
+    font-size: 19rpx;
+}
+
+.pz-col-pace {
+    width: 130rpx;
+    color: #8a97ab;
+    font-size: 19rpx;
+    text-align: center;
+}
+
+.pz-col-delta {
+    width: 90rpx;
+    color: #8a97ab;
+    font-size: 19rpx;
+    text-align: right;
+}
+
+.plan-zone-row {
+    border-top: 2rpx solid #f2f4f8;
+}
+
+.pz-name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.pz-zone-line {
+    display: flex;
+    align-items: center;
+}
+
+.pz-zone {
+    max-width: 210rpx;
+    overflow: hidden;
+    color: #1f2f47;
+    font-size: 25rpx;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 中文简称 */
+.pz-short {
+    margin-left: 10rpx;
+    padding: 2rpx 10rpx;
+    flex-shrink: 0;
+    color: #660874;
+    font-size: 18rpx;
+    background: #f3e6f8;
+    border-radius: 8rpx;
+}
+
+/* 英文代号 UT2 / UT1 / AT / TR / AN */
+.pz-abbr {
+    margin-left: 8rpx;
+    padding: 2rpx 8rpx;
+    flex-shrink: 0;
+    color: #5b6b82;
+    font-size: 18rpx;
+    font-weight: 700;
+    background: #eef2f8;
+    border-radius: 8rpx;
+}
+
+.pz-effort {
+    margin-top: 4rpx;
+    color: #9aa6b8;
+    font-size: 18rpx;
+}
+
+.plan-legend {
+    display: block;
+    margin-top: 10rpx;
+    color: #9aa6b8;
+    font-size: 19rpx;
+    line-height: 1.5;
+}
+
+.pz-pace {
+    width: 130rpx;
+    color: #0e1b2c;
+    font-size: 28rpx;
+    font-weight: 700;
+    text-align: center;
+}
+
+.pz-delta {
+    width: 90rpx;
+    color: #8a97ab;
+    font-size: 22rpx;
+    text-align: right;
+}
+
+.pz-recovery .pz-zone { color: #4a90a4; }
+.pz-steady .pz-zone { color: #3f8f6b; }
+.pz-threshold .pz-zone { color: #c9912f; }
+.pz-race .pz-zone { color: #660874; }
+.pz-sprint .pz-zone { color: #d1444e; }
+
+.plan-workout-title {
+    display: block;
+    margin-top: 22rpx;
+    margin-bottom: 6rpx;
+    color: #0e1b2c;
+    font-size: 26rpx;
+    font-weight: 700;
+}
+
+.plan-workout {
+    padding: 14rpx 0;
+    border-bottom: 2rpx solid #f2f4f8;
+}
+
+.plan-workout:last-child {
+    border-bottom: none;
+}
+
+.pw-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pw-title {
+    color: #1f2f47;
+    font-size: 25rpx;
+    font-weight: 600;
+}
+
+.pw-pace {
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 700;
+}
+
+.pw-desc {
+    display: block;
+    margin-top: 6rpx;
+    color: #7c8aa0;
+    font-size: 21rpx;
+    line-height: 1.5;
+}
+
+.plan-empty {
+    padding: 24rpx 0 8rpx;
+    text-align: center;
+}
+
+.plan-empty-t {
+    display: block;
+    color: #5b6b82;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.plan-empty-d {
+    display: block;
+    margin-top: 8rpx;
+    color: #9aa6b8;
+    font-size: 21rpx;
+    line-height: 1.5;
+}
+
+/* ---------- 2K 修正弹层 ---------- */
+.mask {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(14, 27, 44, 0.45);
+    z-index: 9999;
+    display: flex;
+    align-items: flex-end;
+}
+
+.sheet {
+    width: 100%;
+    box-sizing: border-box;
+    /* 底部留足空间，避开自定义标签栏与键盘 */
+    padding: 36rpx 40rpx 148rpx;
+    background: #ffffff;
+    border-radius: 32rpx 32rpx 0 0;
+}
+
+.sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sheet-title {
+    color: #0e1b2c;
+    font-size: 32rpx;
+    font-weight: 700;
+}
+
+.sheet-close {
+    color: #9aa6b8;
+    font-size: 44rpx;
+    line-height: 1;
+}
+
+.sheet-desc {
+    display: block;
+    margin-top: 10rpx;
+    color: #7c8aa0;
+    font-size: 23rpx;
+    line-height: 1.5;
+}
+
+/* 时间输入器：实时预览 + 三列滚轮 */
+.plan-preview {
+    margin-top: 20rpx;
+    padding: 20rpx 24rpx;
+    border-radius: 18rpx;
+    background: #f3eaf6;
+    color: #660874;
+    font-size: 30rpx;
+    font-weight: 700;
+    letter-spacing: 0.5rpx;
+    text-align: center;
+}
+
+.time-picker-wrap {
+    margin-top: 18rpx;
+    padding: 12rpx 20rpx 8rpx;
+    border: 2rpx solid #e4d8ea;
+    border-radius: 22rpx;
+    background: #fbf9fc;
+}
+
+.tp-col-head {
+    display: flex;
+    padding: 6rpx 0 2rpx;
+}
+
+.tp-col-label {
+    flex: 1;
+    color: #9aa6b8;
+    font-size: 20rpx;
+    text-align: center;
+}
+
+.time-picker {
+    width: 100%;
+    height: 352rpx;
+}
+
+.tp-item {
+    height: 88rpx;
+    line-height: 88rpx;
+    color: #1f2a3a;
+    font-size: 40rpx;
+    font-weight: 700;
+    text-align: center;
+}
+
+.sheet-hint {
+    display: block;
+    margin-top: 12rpx;
+    color: #9aa6b8;
+    font-size: 20rpx;
+    line-height: 1.5;
+}
+
+.plan-save {
+    margin-top: 28rpx;
+}
+
+.plan-clear {
+    margin-top: 16rpx;
+    padding: 16rpx;
+    background: none;
+    color: #9aa6b8;
+    font-size: 24rpx;
+    text-align: center;
+}
+
+.plan-clear::after {
+    border: none;
+}

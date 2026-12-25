@@ -1,0 +1,73 @@
+<view class="picker-root" wx:if="{{visible}}">
+    <view class="picker-mask" bindtap="handleClose"></view>
+    <view class="picker-panel">
+        <view class="picker-head">
+            <view class="picker-head-text">
+                <text class="picker-title">{{title}}</text>
+                <text class="picker-hint" wx:if="{{hint}}">{{hint}}</text>
+            </view>
+            <view class="picker-close" bindtap="handleClose">✕</view>
+        </view>
+
+        <view class="picker-search">
+            <text class="picker-search-icon">⌕</text>
+            <input
+                class="picker-search-input"
+                placeholder="{{t.pickerSearch}}"
+                placeholder-class="picker-search-placeholder"
+                value="{{keyword}}"
+                bindinput="handleInput"
+                confirm-type="search"
+            />
+        </view>
+
+        <scroll-view class="picker-scroll" scroll-y="true">
+            <!-- 输入姓名查询：未输入关键词时只给引导，不铺开整份名册 -->
+            <view class="picker-start" wx:if="{{showStart}}">
+                <view class="picker-start-icon">⌕</view>
+                <text class="picker-start-title">{{t.pickerStartTitle}}</text>
+                <text class="picker-start-desc">{{t.pickerStartDesc}}</text>
+            </view>
+
+            <view class="picker-item picker-item-custom" wx:if="{{customName}}" data-name="{{customName}}" bindtap="handleSelect">
+                <view class="picker-avatar tone-coral">+</view>
+                <view class="picker-item-body">
+                    <text class="picker-item-name">{{customName}}</text>
+                    <text class="picker-item-sub">{{t.pickerCustom}}</text>
+                </view>
+                <text class="picker-item-go">{{t.pickerSelect}}</text>
+            </view>
+
+            <view class="picker-empty" wx:if="{{!showStart && list.length === 0 && !customName}}">
+                <text class="picker-empty-title">{{t.pickerEmpty}}</text>
+                <text class="picker-empty-desc">{{allowCustom ? t.pickerEmptyDesc : (registerable ? t.pickerEmptyDescNew : t.pickerEmptyDescRoster)}}</text>
+            </view>
+
+            <view
+                class="picker-item {{item.name === selected ? 'picker-item-active' : ''}}"
+                wx:for="{{list}}"
+                wx:key="id"
+                data-name="{{item.name}}"
+                data-id="{{item.id}}"
+                bindtap="handleSelect"
+            >
+                <view class="picker-avatar tone-{{item.tone}}">{{item.initial}}</view>
+                <view class="picker-item-body">
+                    <text class="picker-item-name">{{item.name}}</text>
+                </view>
+                <text class="picker-item-tag" wx:if="{{item.name === selected}}">{{t.pickerCurrent}}</text>
+                <text class="picker-item-go" wx:else>{{t.pickerSelect}}</text>
+            </view>
+        </scroll-view>
+
+        <view class="picker-foot" wx:if="{{registerable && noMatch}}">
+            <view class="picker-register" bindtap="handleRegister">
+                <view class="picker-register-body">
+                    <text class="picker-register-t">{{t.pickerRegister}}</text>
+                    <text class="picker-register-s">{{t.pickerRegisterSub}}</text>
+                </view>
+                <text class="picker-register-go">›</text>
+            </view>
+        </view>
+    </view>
+</view>

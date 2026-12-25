@@ -1,0 +1,27 @@
+.tabbar {
+    display: flex;
+    height: 100rpx;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #ffffff;
+    border-top: 2rpx solid #eef1f6;
+}
+.tabbar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.tabbar-icon {
+    width: 44rpx;
+    height: 44rpx;
+}
+.tabbar-text {
+    margin-top: 4rpx;
+    color: #8a97ab;
+    font-size: 22rpx;
+}
+.tabbar-on .tabbar-text {
+    color: #660874;
+    font-weight: 600;
+}

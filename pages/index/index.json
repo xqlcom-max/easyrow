@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "艇好记EasyRow",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "login-panel": "/components/login-panel/login-panel"
+  }
+}

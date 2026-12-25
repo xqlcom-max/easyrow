@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "带训教练",
+  "usingComponents": {
+    "login-panel": "/components/login-panel/login-panel"
+  }
+}

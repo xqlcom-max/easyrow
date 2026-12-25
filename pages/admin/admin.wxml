@@ -1,0 +1,294 @@
+<view class="page">
+    <view class="state-card" wx:if="{{viewState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.checkingPerm}}</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'forbidden'}}">
+        <view class="state-icon state-icon-error">!</view>
+        <text class="state-title">{{t.forbidden}}</text>
+        <text class="state-desc">{{t.forbiddenDesc}}</text>
+        <button class="ghost-button" bindtap="goBack">{{t.back}}</button>
+    </view>
+
+    <block wx:else>
+        <view class="admin-top">
+            <text class="admin-heading">{{t.adminZone}}</text>
+            <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
+        </view>
+
+        <view class="tabs">
+            <view class="tab {{tab === 'sessions' ? 'tab-on' : ''}}" data-tab="sessions" bindtap="switchTab">{{t.tabSessions}}</view>
+            <view class="tab {{tab === 'coaches' ? 'tab-on' : ''}}" data-tab="coaches" bindtap="switchTab">{{t.tabCoaches}}</view>
+            <view class="tab {{tab === 'members' ? 'tab-on' : ''}}" data-tab="members" bindtap="switchTab">{{t.tabMembers}}</view>
+            <view class="tab {{tab === 'admins' ? 'tab-on' : ''}}" data-tab="admins" bindtap="switchTab">{{t.tabAdmins}}</view>
+            <view class="tab {{tab === 'data' ? 'tab-on' : ''}}" data-tab="data" bindtap="switchTab">{{t.tabData}}</view>
+        </view>
+
+        <view class="demand-card" wx:if="{{demand.length > 0}}">
+            <text class="demand-h">↗ {{t.demandTitle}}</text>
+            <text class="demand-i" wx:for="{{demand}}" wx:key="id">{{item.dateLabel}} {{item.title}} · {{item.waitLabel}} · {{t.suggestAdd}}</text>
+            <text class="demand-note">{{t.demandNote}}</text>
+        </view>
+
+        <!-- 场次 -->
+        <view wx:if="{{tab === 'sessions'}}">
+            <view class="section-head">
+                <text class="section-title">{{t.sessionsH}}</text>
+                <view class="add-btn" data-kind="sessions" bindtap="openAdd">{{t.add}}</view>
+            </view>
+            <view class="row-card" wx:for="{{summary}}" wx:key="id">
+                <view class="row-top">
+                    <text class="row-title">{{item.dateLabel}} {{item.title}}</text>
+                    <text class="pill {{item.used >= item.capacity ? 'pill-red' : 'pill-green'}}">{{item.used}}/{{item.capacity}}</text>
+                </view>
+                <text class="row-meta"><text class="type-chip {{item.isStrength ? 'type-chip-strength' : (item.isWater ? 'type-chip-water' : 'type-chip-land')}}">{{item.typeText}}</text></text>
+                <text class="row-meta">{{item.time}} · {{item.carried}} + {{item.online}} · {{item.remaining}}{{item.archivedLabel}}</text>
+                <text class="row-meta row-wait" wx:if="{{item.waiting > 0}}">{{item.waitShortLabel}}{{item.suggestAdd ? ' · ' + t.suggestAdd : ''}}</text>
+                <view class="row-actions">
+                    <text class="row-edit" data-kind="sessions" data-id="{{item.id}}" bindtap="openEdit">{{t.edit}}</text>
+                    <text class="row-del" data-kind="sessions" data-id="{{item.id}}" bindtap="remove">{{t.delete}}</text>
+                </view>
+            </view>
+            <!-- 过期/归档场次：默认折叠 -->
+            <view class="past" wx:if="{{pastSessions.length > 0}}">
+                <view class="past-toggle" bindtap="togglePast">
+                    <view class="past-toggle-left">
+                        <text class="past-toggle-title">{{pastFoldLabel}}</text>
+                        <text class="fold-arrow {{pastOpen ? '' : 'fold-arrow-closed'}}">▾</text>
+                    </view>
+                    <text class="past-toggle-act">{{pastOpen ? t.foldHide : t.foldShow}}</text>
+                </view>
+                <block wx:if="{{pastOpen}}">
+                    <view class="row-card" wx:for="{{pastSessions}}" wx:key="id">
+                        <view class="row-top">
+                            <text class="row-title">{{item.dateLabel}} {{item.title}}</text>
+                            <text class="pill {{item.used >= item.capacity ? 'pill-red' : 'pill-green'}}">{{item.used}}/{{item.capacity}}</text>
+                        </view>
+                        <text class="row-meta"><text class="type-chip {{item.isStrength ? 'type-chip-strength' : (item.isWater ? 'type-chip-water' : 'type-chip-land')}}">{{item.typeText}}</text></text>
+                        <text class="row-meta">{{item.time}} · {{item.carried}} + {{item.online}} · {{item.remaining}}{{item.archivedLabel}}</text>
+                        <text class="row-meta row-wait" wx:if="{{item.waiting > 0}}">{{item.waitShortLabel}}{{item.suggestAdd ? ' · ' + t.suggestAdd : ''}}</text>
+                        <view class="row-actions">
+                            <text class="row-edit" data-kind="sessions" data-id="{{item.id}}" bindtap="openEdit">{{t.edit}}</text>
+                            <text class="row-del" data-kind="sessions" data-id="{{item.id}}" bindtap="remove">{{t.delete}}</text>
+                        </view>
+                    </view>
+                </block>
+            </view>
+        </view>
+
+        <!-- 教练 -->
+        <view wx:elif="{{tab === 'coaches'}}">
+            <view class="section-head">
+                <text class="section-title">{{t.coachesH}}</text>
+                <view class="add-btn" data-kind="coaches" bindtap="openAdd">{{t.add}}</view>
+            </view>
+            <view class="row-card" wx:for="{{coaches}}" wx:key="id">
+                <view class="row-top">
+                    <text class="row-title">{{item.name}} · {{item.role}}</text>
+                    <text class="row-id">{{item.id}}</text>
+                </view>
+                <text class="row-meta">{{item.en_name}} · {{item.bio}}</text>
+                <view class="row-actions">
+                    <text class="row-edit" data-kind="coaches" data-id="{{item.id}}" bindtap="openEdit">{{t.edit}}</text>
+                    <text class="row-del" data-kind="coaches" data-id="{{item.id}}" bindtap="remove">{{t.delete}}</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 会员 -->
+        <view wx:elif="{{tab === 'members'}}">
+            <view class="section-head">
+                <text class="section-title">{{t.membersH}}</text>
+                <view class="add-btn" data-kind="members" bindtap="openAdd">{{t.add}}</view>
+            </view>
+            <view class="row-card" wx:for="{{memberRows}}" wx:key="id">
+                <view class="row-top">
+                    <text class="row-title">{{item.name}}</text>
+                    <text class="row-id">{{item.id}}</text>
+                </view>
+                <text class="row-meta">{{item.abilitySummary}}</text>
+                <view class="row-actions">
+                    <text class="row-edit" data-id="{{item.id}}" bindtap="openAbility">{{t.addAbility}}</text>
+                    <text class="row-edit" data-kind="members" data-id="{{item.id}}" bindtap="openEdit">{{t.edit}}</text>
+                    <text class="row-del" data-kind="members" data-id="{{item.id}}" bindtap="remove">{{t.delete}}</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 管理员 -->
+        <view wx:elif="{{tab === 'admins'}}">
+            <view class="section-head">
+                <text class="section-title">{{t.adminsH}} ({{adminRows.length}})</text>
+            </view>
+            <view class="hint-card">{{t.adminHint}}</view>
+            <view class="row-card" wx:for="{{adminRows}}" wx:key="member_id">
+                <view class="row-top">
+                    <text class="row-title">{{item.name}}</text>
+                    <text class="pill pill-green">{{t.tabAdmins}}</text>
+                </view>
+                <view class="row-actions">
+                    <text class="row-del" data-id="{{item.member_id}}" bindtap="removeAdmin">{{t.adminRemove}}</text>
+                </view>
+            </view>
+            <view class="section-head admin-cand-head">
+                <text class="section-title">{{t.adminAdd}}</text>
+            </view>
+            <view class="cand-empty" wx:if="{{adminCandidates.length === 0}}">{{t.adminEmpty}}</view>
+            <view class="row-card" wx:for="{{adminCandidates}}" wx:key="id">
+                <view class="row-top">
+                    <text class="row-title">{{item.name}}</text>
+                    <text class="row-id">{{item.id}}</text>
+                </view>
+                <view class="row-actions">
+                    <text class="row-edit" data-id="{{item.id}}" bindtap="addAdmin">+ {{t.adminAdd}}</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 数据 -->
+        <view wx:else>
+            <view class="section-head">
+                <text class="section-title">{{t.dataH}}</text>
+            </view>
+            <view class="data-card">
+                <text class="data-title">{{t.demandTitle}}</text>
+                <text class="data-desc">{{t.demandNone}}</text>
+                <view class="mini-row" wx:for="{{demand}}" wx:key="id">
+                    <text class="mini-name">{{item.dateLabel}} {{item.title}}</text>
+                    <text class="mini-num">{{item.waitShortLabel}}</text>
+                </view>
+                <text class="data-desc demand-note" wx:if="{{demand.length === 0}}">{{t.demandNote}}</text>
+            </view>
+            <view class="data-card">
+                <text class="data-title">{{t.exportTitle}}</text>
+                <text class="data-desc">{{t.exportDesc}}</text>
+                <button class="primary-btn" bindtap="exportCSV">{{t.exportBtn}}</button>
+            </view>
+            <view class="data-card">
+                <text class="data-title">{{t.exportTrainTitle}}</text>
+                <text class="data-desc">{{t.exportTrainDesc}}</text>
+                <button class="primary-btn" bindtap="exportTrainingCSV">{{t.exportTrainBtn}}</button>
+            </view>
+            <view class="data-card">
+                <text class="data-title">{{t.summaryTitle}}</text>
+                <view class="mini-row" wx:for="{{summary}}" wx:key="id">
+                    <text class="mini-name">{{item.dateLabel}} {{item.title}}</text>
+                    <text class="mini-num">{{item.used}}/{{item.capacity}}{{item.waiting > 0 ? ' · ' + item.waitShortLabel : ''}}</text>
+                </view>
+            </view>
+        </view>
+    </block>
+
+    <!-- 编辑器弹层 -->
+    <view class="mask" wx:if="{{editorOpen}}" bindtap="closeEditor">
+        <view class="sheet" catchtap="noop">
+            <view class="sheet-head">
+                <text class="sheet-title">{{editorTitle}} {{editorKind === 'sessions' ? t.tabSessions : (editorKind === 'coaches' ? t.tabCoaches : t.tabMembers)}}</text>
+                <text class="sheet-close" bindtap="closeEditor">{{t.close}}</text>
+            </view>
+
+            <block wx:if="{{editorKind === 'sessions'}}">
+                <view class="field"><text class="field-label">{{t.seIdAuto}}</text><view class="field-input field-readonly">{{form.id}}</view></view>
+                <view class="field"><text class="field-label">{{t.seTypeLabel}}</text>
+                    <view class="coach-checks">
+                        <view class="coach-check {{form.session_type === 'water' ? 'coach-check-on' : ''}}" data-v="water" bindtap="pickSessionType">{{t.typeWater}}</view>
+                        <view class="coach-check {{form.session_type === 'land' ? 'coach-check-on' : ''}}" data-v="land" bindtap="pickSessionType">{{t.typeLand}}</view>
+                        <view class="coach-check {{form.session_type === 'strength' ? 'coach-check-on' : ''}}" data-v="strength" bindtap="pickSessionType">{{t.typeStrength}}</view>
+                    </view>
+                </view>
+                <view class="field"><text class="field-label">{{t.seDateLabel}}</text>
+                    <picker mode="date" value="{{form.session_date}}" bindchange="onDateChange">
+                        <view class="field-input picker-value">{{form.session_date}}</view>
+                    </picker>
+                </view>
+                <view class="field"><text class="field-label">{{t.seWeekdayLabel}}</text>
+                    <view class="field-input field-readonly">{{form.weekday}} · {{form.weekday_en}}</view>
+                </view>
+                <view class="field"><text class="field-label">{{t.seTimeLabel}}</text>
+                    <view class="time-range">
+                        <picker class="time-pick" mode="time" value="{{form.time_start}}" data-which="start" bindchange="onTimeChange">
+                            <view class="field-input picker-value">{{form.time_start || t.seStart}}</view>
+                        </picker>
+                        <text class="time-sep">–</text>
+                        <picker class="time-pick" mode="time" value="{{form.time_end}}" data-which="end" bindchange="onTimeChange">
+                            <view class="field-input picker-value">{{form.time_end || t.seEnd}}</view>
+                        </picker>
+                    </view>
+                    <text class="field-hint">{{t.seSlotSaved}}{{form.time_slot || '—'}}</text>
+                </view>
+                <view class="field"><text class="field-label">{{t.seTitleLabel}}</text><input class="field-input" value="{{form.title}}" data-field="title" bindinput="onField"/></view>
+                <view class="field"><text class="field-label">{{t.seEnTitleLabel}}</text><input class="field-input" value="{{form.title_en}}" data-field="title_en" bindinput="onField"/></view>
+                <view class="field"><text class="field-label">{{t.seDescLabel}}</text><input class="field-input" value="{{form.description}}" data-field="description" bindinput="onField"/></view>
+                <block wx:if="{{form.session_type === 'water'}}">
+                    <view class="field"><text class="field-label">{{t.seBoatTypeLabel}}</text>
+                        <view class="boat-rows">
+                            <view class="boat-row" wx:for="{{form.boatRows}}" wx:key="type" wx:for-index="idx">
+                                <picker class="boat-pick" mode="selector" range="{{boatTypes}}" range-key="label" value="{{item.typeIndex}}" data-idx="{{idx}}" bindchange="changeBoatRowType">
+                                    <view class="boat-pick-val">{{item.label}}</view>
+                                </picker>
+                                <view class="boat-step">
+                                    <view class="boat-step-btn" data-idx="{{idx}}" bindtap="decBoatCount">−</view>
+                                    <text class="boat-step-num">{{item.count}}</text>
+                                    <view class="boat-step-btn" data-idx="{{idx}}" bindtap="incBoatCount">+</view>
+                                </view>
+                                <view class="boat-row-del" wx:if="{{form.boatRows.length > 1}}" data-idx="{{idx}}" bindtap="removeBoatRow">×</view>
+                            </view>
+                        </view>
+                        <view class="boat-add" wx:if="{{form.boatRows.length < 6}}" bindtap="addBoatRow">+ {{t.seAddBoatBtn}}</view>
+                    </view>
+                    <view class="field-row">
+                        <view class="field"><text class="field-label">{{t.seCapAuto}}</text><view class="field-input field-readonly">{{form.capacity}}</view></view>
+                        <view class="field"><text class="field-label">{{t.seCarriedLabel}}</text><input class="field-input" type="number" value="{{form.carried}}" data-field="carried" bindinput="onField"/></view>
+                    </view>
+                    <text class="field-hint">{{t.seWaterHint}}</text>
+                </block>
+                <view class="field-row" wx:else>
+                    <view class="field"><text class="field-label">{{t.seCapacity}}</text><input class="field-input" type="number" value="{{form.capacity}}" data-field="capacity" bindinput="onField"/></view>
+                    <view class="field"><text class="field-label">{{t.seCarriedLabel}}</text><input class="field-input" type="number" value="{{form.carried}}" data-field="carried" bindinput="onField"/></view>
+                </view>
+                <view class="field"><text class="field-label">{{t.coachesCard}}</text>
+                    <view class="coach-checks">
+                        <view class="coach-check {{item.checked ? 'coach-check-on' : ''}}" wx:for="{{coachOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="toggleCoach">{{item.name}}</view>
+                    </view>
+                </view>
+                <view class="field"><text class="field-label">{{t.seArchivedLabel}}</text>
+                    <view class="bool-toggle {{form.archived ? 'bool-on' : ''}}" data-field="archived" bindtap="toggleBool">{{form.archived ? t.seYes : t.seNo}}</view>
+                </view>
+            </block>
+
+            <block wx:elif="{{editorKind === 'coaches'}}">
+                <view class="field"><text class="field-label">{{t.seIdAuto}}</text><view class="field-input field-readonly">{{form.id}}</view></view>
+                <view class="field"><text class="field-label">{{t.coNameLabel}}</text><input class="field-input" value="{{form.name}}" data-field="name" bindinput="onField"/></view>
+                <view class="field"><text class="field-label">{{t.coEnNameLabel}}</text><input class="field-input" value="{{form.en_name}}" data-field="en_name" bindinput="onField"/></view>
+                <view class="field-row">
+                    <view class="field"><text class="field-label">{{t.coRoleLabel}}</text><input class="field-input" value="{{form.role}}" data-field="role" bindinput="onField"/></view>
+                    <view class="field"><text class="field-label">{{t.coEnRoleLabel}}</text><input class="field-input" value="{{form.role_en}}" data-field="role_en" bindinput="onField"/></view>
+                </view>
+                <view class="field-row">
+                    <view class="field"><text class="field-label">{{t.coInitialsLabel}}</text><input class="field-input" value="{{form.initials}}" data-field="initials" bindinput="onField"/></view>
+                    <view class="field"><text class="field-label">{{t.coToneLabel}}</text><input class="field-input" value="{{form.tone}}" data-field="tone" bindinput="onField"/></view>
+                </view>
+                <view class="field"><text class="field-label">{{t.coTagsLabel}}</text><input class="field-input" value="{{form.tags}}" data-field="tags" bindinput="onField" placeholder="{{t.coTagsPh}}"/></view>
+                <view class="field"><text class="field-label">{{t.coBioLabel}}</text><input class="field-input" value="{{form.bio}}" data-field="bio" bindinput="onField"/></view>
+            </block>
+
+            <block wx:else>
+                <view class="field"><text class="field-label">{{t.meIdLabel}}</text><view class="field-input field-readonly">{{form.id}}</view></view>
+                <view class="field"><text class="field-label">{{t.coNameLabel}}</text><input class="field-input" value="{{form.name}}" data-field="name" bindinput="onField"/></view>
+            </block>
+
+            <button class="primary-btn save-btn" bindtap="save">{{t.save}}</button>
+        </view>
+    </view>
+
+    <ability-editor
+        visible="{{abilityOpen}}"
+        value="{{abilityForm}}"
+        title="{{t.abAdminTitle}}"
+        subtitle="{{abilityMember.name ? abilityMember.name + ' · ' + abilityMember.id : ''}}"
+        lang="{{lang}}"
+        bind:save="onAbilitySave"
+        bind:close="closeAbility"
+    />
+</view>

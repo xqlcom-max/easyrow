@@ -1,0 +1,575 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 24rpx 28rpx 80rpx;
+}
+
+.profile {
+    position: relative;
+    display: flex;
+    padding: 32rpx 28rpx;
+    align-items: center;
+    border-radius: 32rpx;
+    background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
+    box-shadow: 0 14rpx 36rpx rgba(58, 7, 80, 0.22);
+}
+
+.profile-avatar {
+    display: flex;
+    width: 104rpx;
+    height: 104rpx;
+    align-items: center;
+    justify-content: center;
+    border: 4rpx solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 42rpx;
+    font-weight: 700;
+}
+
+.profile-body {
+    display: flex;
+    flex: 1;
+    margin-left: 24rpx;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.profile-name {
+    color: #ffffff;
+    font-size: 38rpx;
+    font-weight: 700;
+}
+
+.profile-name-empty {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 32rpx;
+}
+
+.profile-sub {
+    margin-top: 8rpx;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.profile-switch {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+    padding: 12rpx 28rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.stats {
+    display: flex;
+    margin-top: 24rpx;
+    padding: 26rpx 0;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 24rpx rgba(102, 8, 116, 0.06);
+}
+
+.stat {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    flex-direction: column;
+}
+
+.stat-mid {
+    border-right: 1rpx solid #eef2f8;
+    border-left: 1rpx solid #eef2f8;
+}
+
+.stat-num {
+    color: #0e1b2c;
+    font-size: 44rpx;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stat-num-accent {
+    color: #660874;
+}
+
+.stat-label {
+    margin-top: 6rpx;
+    color: #7d8ca3;
+    font-size: 22rpx;
+}
+
+.section-head {
+    display: flex;
+    margin: 36rpx 8rpx 18rpx;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.section-title {
+    color: #0e1b2c;
+    font-size: 32rpx;
+    font-weight: 700;
+}
+
+.section-sub {
+    color: #8a97ab;
+    font-size: 24rpx;
+}
+
+.empty-card {
+    display: flex;
+    padding: 64rpx 36rpx;
+    align-items: center;
+    flex-direction: column;
+    border-radius: 28rpx;
+    background: #ffffff;
+    text-align: center;
+}
+
+.empty-title {
+    margin-top: 20rpx;
+    color: #0e1b2c;
+    font-size: 30rpx;
+    font-weight: 600;
+}
+
+.empty-desc {
+    margin-top: 10rpx;
+    color: #7d8ca3;
+    font-size: 24rpx;
+}
+
+.signup-card {
+    margin-bottom: 20rpx;
+    padding: 26rpx 26rpx 18rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 24rpx rgba(102, 8, 116, 0.06);
+}
+
+.sc-main {
+    display: flex;
+}
+
+.sc-date {
+    display: flex;
+    width: 136rpx;
+    padding: 16rpx 0;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 20rpx;
+    background: #f5eafa;
+}
+
+.sc-day {
+    color: #660874;
+    font-size: 34rpx;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.sc-week {
+    margin-top: 6rpx;
+    color: #4a5b75;
+    font-size: 20rpx;
+}
+
+.sc-body {
+    display: flex;
+    flex: 1;
+    margin-left: 22rpx;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.sc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sc-title {
+    color: #0e1b2c;
+    font-size: 32rpx;
+    font-weight: 700;
+}
+
+.pill {
+    flex-shrink: 0;
+    margin-left: 12rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+.pill-open {
+    background: #e6f7ef;
+    color: #0f8f5f;
+}
+
+.pill-full {
+    background: #fff0e2;
+    color: #c96a12;
+}
+
+.pill-ended {
+    background: #eef2f8;
+    color: #7d8ca3;
+}
+
+.sc-meta {
+    margin-top: 8rpx;
+    color: #7d8ca3;
+    font-size: 22rpx;
+}
+
+.sc-foot {
+    display: flex;
+    margin-top: 20rpx;
+    padding-top: 18rpx;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1rpx solid #f1f5fb;
+}
+
+.sc-link {
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.sc-cancel {
+    color: #d64545;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.foot-note {
+    margin-top: 28rpx;
+    padding: 0 12rpx;
+    color: #9aa8bd;
+    font-size: 22rpx;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.admin-zone {
+    margin-top: 28rpx;
+}
+
+.admin-btn {
+    display: flex;
+    flex-direction: column;
+    padding: 28rpx 32rpx;
+    border-radius: 24rpx;
+    background: linear-gradient(135deg, #660874, #43065a);
+    box-shadow: 0 10rpx 26rpx rgba(102, 8, 116, 0.2);
+}
+
+.admin-btn-t {
+    color: #ffffff;
+    font-size: 30rpx;
+    font-weight: 700;
+}
+
+.admin-btn-s {
+    margin-top: 8rpx;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 24rpx;
+}
+
+.account-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24rpx;
+    padding: 0 12rpx;
+}
+
+.account-email {
+    color: #9aa8bd;
+    font-size: 22rpx;
+}
+
+.account-out {
+    padding: 8rpx 20rpx;
+    border: 2rpx solid #e2d3ea;
+    border-radius: 999rpx;
+    color: #8a5a99;
+    font-size: 22rpx;
+}
+
+.lang-toggle {
+    position: absolute;
+    top: 20rpx;
+    right: 20rpx;
+    z-index: 2;
+    min-width: 60rpx;
+    padding: 6rpx 16rpx;
+    color: #8a5a99;
+    font-size: 22rpx;
+    font-weight: 700;
+    text-align: center;
+    background: #f3e6f8;
+    border-radius: 999rpx;
+}
+
+.wait-card {
+    border-left: 6rpx solid #8a5a99;
+}
+
+/* ---------- 个人资料卡片 ---------- */
+.info-card {
+    margin: 0 28rpx 10rpx;
+    padding: 26rpx 28rpx 8rpx;
+    background: #ffffff;
+    border-radius: 26rpx;
+    box-shadow: 0 10rpx 30rpx rgba(74, 21, 99, 0.06);
+}
+.info-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6rpx; }
+.info-title { color: #2c1640; font-size: 28rpx; font-weight: 700; }
+.info-edit { padding: 6rpx 22rpx; color: #660874; font-size: 23rpx; font-weight: 600; background: #f3e6f8; border-radius: 999rpx; }
+.info-row { display: flex; align-items: center; justify-content: space-between; padding: 18rpx 0; border-bottom: 1rpx solid #f1ecf5; }
+.info-row:last-child { border-bottom: none; }
+.info-k { color: #7c7290; font-size: 25rpx; }
+.info-v { max-width: 62%; color: #2c1640; font-size: 25rpx; text-align: right; word-break: break-all; }
+.info-empty { color: #b9b0c6; }
+
+/* ---------- 资料编辑弹层 ---------- */
+.mask {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50;
+    display: flex; align-items: flex-end;
+    background: rgba(20, 10, 30, 0.45);
+}
+.sheet {
+    display: flex; flex-direction: column;
+    width: 100%; height: 82vh; padding: 0;
+    box-sizing: border-box; overflow: hidden;
+    background: #ffffff; border-radius: 32rpx 32rpx 0 0;
+}
+.sheet-head {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 30rpx 32rpx 18rpx;
+    border-bottom: 1rpx solid #f0eaf6;
+}
+/* 弹层内容区：用 scroll-view 承载，固定头尾后才能稳定上下滑动 */
+.sheet-body {
+    flex: 1; height: 0;
+    padding: 24rpx 32rpx 8rpx;
+    box-sizing: border-box;
+}
+.sheet-foot {
+    flex-shrink: 0;
+    padding: 20rpx 32rpx calc(132rpx + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-top: 1rpx solid #f0eaf6;
+}
+.sheet-title { color: #0e1b2c; font-size: 32rpx; font-weight: 700; }
+.sheet-close { color: #6b7b93; font-size: 26rpx; }
+.field { margin-bottom: 22rpx; }
+.field-label { display: block; margin-bottom: 10rpx; color: #6b7b93; font-size: 23rpx; }
+.field-input {
+    width: 100%; height: 76rpx; padding: 0 22rpx; box-sizing: border-box;
+    background: #f4f6fb; border-radius: 14rpx; color: #0e1b2c; font-size: 27rpx;
+}
+.picker-value { display: flex; align-items: center; justify-content: space-between; line-height: 76rpx; }
+.picker-value::after { content: '▾'; margin-left: 12rpx; color: #8a97ab; font-size: 22rpx; }
+.chip-row { display: flex; flex-wrap: wrap; }
+.chip { padding: 12rpx 26rpx; margin: 0 16rpx 8rpx 0; color: #6b7b93; background: #f4f6fb; border-radius: 999rpx; font-size: 24rpx; }
+.chip-on { color: #ffffff; background: #660874; }
+.birth-row { display: flex; align-items: center; }
+.birth-picker { flex: 1; }
+.birth-clear { margin-left: 16rpx; padding: 0 14rpx; color: #8a97ab; font-size: 34rpx; }
+.field-hint { display: block; margin: 4rpx 0 24rpx; color: #8a97ab; font-size: 22rpx; line-height: 1.5; }
+.primary-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 88rpx; color: #ffffff; font-size: 30rpx; font-weight: 700;
+    background: #660874; border-radius: 999rpx; border: none;
+}
+.primary-btn::after { border: none; }
+
+/* ---------- 能力画像卡片 ---------- */
+.ability-counts { display: flex; gap: 20rpx; margin: 2rpx 0 8rpx; }
+.ability-count { padding: 6rpx 16rpx; color: #660874; font-size: 22rpx; font-weight: 600; background: #f3e6f8; border-radius: 999rpx; }
+.self-phys { display: flex; flex-wrap: wrap; margin: 0 0 8rpx; }
+.self-phys-item { margin: 0 16rpx 6rpx 0; color: #5b6b82; font-size: 22rpx; }
+.ability-tag-self { color: #b5560f; background: #fdf0e4; }
+.ability-stat { display: block; margin: 2rpx 0 8rpx; color: #8a97ab; font-size: 22rpx; }
+.radar-wrap { display: flex; justify-content: center; padding: 6rpx 0 2rpx; }
+.radar-canvas { width: 560rpx; height: 360rpx; }
+.ability-tags { display: flex; flex-wrap: wrap; margin: 4rpx 0 10rpx; }
+.ability-tag { padding: 8rpx 20rpx; margin: 0 12rpx 10rpx 0; color: #660874; font-size: 22rpx; font-weight: 600; background: #f3e6f8; border-radius: 999rpx; }
+.ability-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14rpx; padding-top: 16rpx; border-top: 1rpx solid #f1ecf5; }
+.ability-avg { color: #2c1640; font-size: 28rpx; font-weight: 700; }
+.ability-level { padding: 6rpx 22rpx; color: #ffffff; font-size: 22rpx; font-weight: 600; background: #2a9d8f; border-radius: 999rpx; }
+.ability-note { display: block; margin-top: 12rpx; color: #7c7290; font-size: 23rpx; line-height: 1.6; }
+.ability-empty { padding: 10rpx 0 12rpx; text-align: center; }
+.ability-empty-t { display: block; color: #2c1640; font-size: 27rpx; font-weight: 700; }
+.ability-empty-d { display: block; margin: 10rpx 0 22rpx; color: #7c7290; font-size: 24rpx; line-height: 1.6; }
+
+/* ---------- 微信认证卡片 ---------- */
+.auth-card { margin-top: 24rpx; padding-bottom: 26rpx; }
+.auth-desc { display: block; margin: 10rpx 0 24rpx; color: #7c7290; font-size: 24rpx; line-height: 1.65; }
+.auth-btn { margin-top: 4rpx; }
+
+/* ---------- 头像 / 认证锁定 / 身体数据（v3.7） ---------- */
+.profile-avatar-img { background: #efe7f5; }
+.profile-lock {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+    padding: 12rpx 24rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 22rpx;
+    font-weight: 600;
+}
+.notice-card { margin-top: 24rpx; padding: 22rpx 28rpx; }
+.notice-row { display: flex; align-items: center; justify-content: space-between; }
+.notice-text { color: #7c7290; font-size: 25rpx; }
+.avatar-edit-row { display: flex; align-items: center; margin: 6rpx 0 26rpx; }
+.avatar-preview {
+    width: 120rpx; height: 120rpx; border-radius: 50%; background: #efe7f5;
+}
+.avatar-preview-empty {
+    display: flex; align-items: center; justify-content: center;
+    color: #660874; font-size: 44rpx; font-weight: 700;
+}
+.avatar-btn {
+    margin-left: 26rpx; padding: 0 34rpx; height: 66rpx; line-height: 66rpx;
+    color: #660874; font-size: 25rpx; font-weight: 600;
+    background: #f3e6f8; border-radius: 999rpx;
+}
+.phys-card { margin-top: 24rpx; padding-bottom: 24rpx; }
+.info-sub { color: #9a8fa8; font-size: 21rpx; }
+.phys-grid { display: flex; flex-wrap: wrap; margin: 12rpx -8rpx 0; }
+.phys-cell {
+    width: calc(50% - 16rpx); margin: 8rpx; padding: 16rpx 18rpx;
+    box-sizing: border-box; background: #faf7fd; border-radius: 16rpx;
+}
+.phys-k { display: block; color: #8a7f99; font-size: 21rpx; }
+.phys-v { display: block; margin-top: 6rpx; color: #2c1640; font-size: 27rpx; font-weight: 700; }
+.phys-note { display: block; margin-top: 14rpx; color: #7c7290; font-size: 22rpx; line-height: 1.6; }
+
+
+/* ---------- 折叠 / 展开（v4.0） ---------- */
+.info-head-left { display: flex; align-items: center; }
+.fold-arrow {
+    margin-left: 14rpx; color: #a695b8; font-size: 34rpx; line-height: 1;
+    transition: transform 0.15s ease;
+}
+.fold-arrow-closed { transform: rotate(-90deg); }
+.past-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 20rpx; padding: 22rpx 28rpx;
+    background: #f7f4fb; border-radius: 20rpx;
+}
+.past-toggle-title { color: #6b5b7d; font-size: 25rpx; font-weight: 600; }
+.past-toggle-act { color: #660874; font-size: 24rpx; font-weight: 600; }
+.signup-card-past { opacity: 0.72; }
+.signup-card-past .sc-day { color: #8a97ab; }
+
+/* ---------- 教练认证王冠 ---------- */
+.avatar-crown-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+.crown {
+    position: absolute;
+    top: -20rpx;
+    right: -14rpx;
+    z-index: 2;
+    font-size: 40rpx;
+    line-height: 1;
+    filter: drop-shadow(0 2rpx 6rpx rgba(0, 0, 0, 0.22));
+}
+.coach-cert {
+    margin-left: 10rpx;
+    padding: 4rpx 12rpx;
+    border-radius: 999rpx;
+    background: #fff4d6;
+    color: #a06a00;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+/* ---------- Concept2 PM5 入口 ---------- */
+.pm5-entry {
+    display: flex;
+    margin-top: 20rpx;
+    padding: 24rpx 26rpx;
+    align-items: center;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 24rpx rgba(102, 8, 116, 0.06);
+}
+
+.pm5-entry-mark {
+    display: flex;
+    width: 76rpx;
+    height: 76rpx;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 22rpx;
+    background: linear-gradient(135deg, #ff5a36, #e8410f);
+    color: #ffffff;
+    font-size: 32rpx;
+    font-weight: 800;
+    box-shadow: 0 8rpx 20rpx rgba(232, 65, 15, 0.28);
+}
+
+.pm5-entry-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin-left: 20rpx;
+    flex-direction: column;
+}
+
+.pm5-entry-title {
+    color: #0e1b2c;
+    font-size: 28rpx;
+    font-weight: 700;
+}
+
+.pm5-entry-sub {
+    margin-top: 6rpx;
+    color: #7d8ca3;
+    font-size: 22rpx;
+    line-height: 1.45;
+}
+
+.pm5-entry-arrow {
+    flex-shrink: 0;
+    margin-left: 14rpx;
+    color: #b3bfce;
+    font-size: 40rpx;
+    line-height: 1;
+}
+
+/* ---------- v4.12：签到标记 / PM5 校准 ---------- */
+.sc-check {
+    margin-left: 10rpx;
+    padding: 2rpx 12rpx;
+    border-radius: 999rpx;
+    background: #e3f6ef;
+    color: #1c8a6d;
+    font-size: 19rpx;
+    font-weight: 600;
+}
+.ability-pm5 {
+    display: block;
+    margin-top: 6rpx;
+    color: #2a9d8f;
+    font-size: 22rpx;
+    font-weight: 600;
+}

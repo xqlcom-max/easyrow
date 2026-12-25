@@ -1,0 +1,61 @@
+<view class="mask" wx:if="{{visible}}" bindtap="close">
+    <view class="sheet" catchtap="noop">
+        <view class="sheet-head">
+            <view class="sheet-titles">
+                <text class="sheet-title">{{title || t.abTitle}}</text>
+                <text class="sheet-sub" wx:if="{{subtitle}}">{{subtitle}}</text>
+            </view>
+            <text class="sheet-close" bindtap="close">{{t.close}}</text>
+        </view>
+
+        <text class="rate-hint">{{t.abRateHint}}</text>
+        <view class="dim" wx:for="{{dims}}" wx:key="key">
+            <text class="dim-label">{{item.label}}</text>
+            <view class="dots">
+                <view class="dot {{d.on ? 'dot-on' : ''}}" wx:for="{{item.dots}}" wx:for-item="d" wx:key="n" data-key="{{item.key}}" data-n="{{d.n}}" bindtap="onDot">{{d.n}}</view>
+            </view>
+            <text class="dim-val">{{item.value}}</text>
+        </view>
+
+        <view class="field">
+            <text class="field-label">{{t.abSideLabel}}</text>
+            <view class="chip-row">
+                <view class="chip {{form.side === item.v ? 'chip-on' : ''}}" wx:for="{{sideOptions}}" wx:key="v" data-v="{{item.v}}" bindtap="pickSide">{{item.label}}</view>
+            </view>
+        </view>
+
+        <view class="field">
+            <view class="flag-row">
+                <view class="flag {{form.can_stroke ? 'flag-on' : ''}}" data-field="can_stroke" bindtap="toggleFlag">{{t.abCanStroke}}</view>
+                <view class="flag {{form.can_cox ? 'flag-on' : ''}}" data-field="can_cox" bindtap="toggleFlag">{{t.abCanCox}}</view>
+            </view>
+        </view>
+
+        <view class="field">
+            <text class="field-label">{{t.abYears}}</text>
+            <input class="field-input" type="number" maxlength="2" value="{{form.years}}" bindinput="onYears" placeholder="0" />
+        </view>
+
+        <view class="field">
+            <text class="field-label">{{t.abNote}}</text>
+            <input class="field-input" maxlength="80" value="{{form.note}}" bindinput="onNote" placeholder="{{t.abNotePh}}" />
+        </view>
+
+        <view class="field">
+            <text class="field-label">{{t.phHeight}} / {{t.phWeight}} / {{t.phArmspan}}</text>
+            <view class="phys-row">
+                <input class="field-input phys-input" type="digit" maxlength="6" value="{{form.height_cm}}" data-field="height_cm" bindinput="onPhysical" placeholder="cm" />
+                <input class="field-input phys-input" type="digit" maxlength="6" value="{{form.weight_kg}}" data-field="weight_kg" bindinput="onPhysical" placeholder="kg" />
+                <input class="field-input phys-input" type="digit" maxlength="6" value="{{form.armspan_cm}}" data-field="armspan_cm" bindinput="onPhysical" placeholder="cm" />
+            </view>
+        </view>
+
+        <view class="field">
+            <text class="field-label">{{t.abTagsLabel}}</text>
+            <input class="field-input" maxlength="200" value="{{form.self_tags}}" data-field="self_tags" bindinput="onPhysical" placeholder="{{t.abTagsPh}}" />
+        </view>
+
+        <text class="field-hint">{{t.abHint}}</text>
+        <button class="primary-btn" bindtap="save">{{t.save}}</button>
+    </view>
+</view>

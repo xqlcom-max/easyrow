@@ -1,0 +1,112 @@
+<view class="page">
+    <view class="intro">
+        <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
+        <text class="intro-eyebrow">{{t.coachingTeam}}</text>
+        <text class="intro-title">{{t.coachesTitle}}</text>
+        <text class="intro-sub">{{t.coachesSub}}</text>
+    </view>
+
+    <view class="state-card" wx:if="{{viewState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.checking}}</text>
+    </view>
+
+    <view class="state-card state-card-login" wx:elif="{{viewState === 'signed-out'}}">
+        <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.loadingCoaches}}</text>
+        <text class="state-desc">{{t.moment}}</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'error'}}">
+        <view class="state-icon state-icon-error">!</view>
+        <text class="state-title">{{t.loadFailed}}</text>
+        <text class="state-desc">{{t.readError}}</text>
+        <text class="error-detail" wx:if="{{errorDetail}}">{{errorDetail}}</text>
+        <button class="ghost-button" bindtap="handleRetry">{{t.retry}}</button>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'empty'}}">
+        <view class="state-icon">○</view>
+        <text class="state-title">{{t.coachEmpty}}</text>
+        <text class="state-desc">{{t.coachEmptyDesc}}</text>
+    </view>
+
+    <block wx:else>
+        <view class="coach-card" wx:for="{{coaches}}" wx:key="id">
+            <view class="coach-top">
+                <view class="avatar-crown-wrap">
+                    <view class="coach-avatar tone-{{item.tone}}">{{item.initials}}</view>
+                    <text class="crown" wx:if="{{item.isCoach}}">👑</text>
+                </view>
+                <view class="coach-id">
+                    <view class="coach-name-row">
+                        <text class="coach-name">{{item.displayName}}</text>
+                        <text class="coach-cert" wx:if="{{item.isCoach}}">{{t.coachCertified}}</text>
+                    </view>
+                    <text class="coach-role">{{item.displayRoleLabel}}</text>
+                </view>
+            </view>
+
+            <view class="placeholder-badge" wx:if="{{item.placeholder}}">
+                <text>{{t.placeholderBadge}}</text>
+            </view>
+
+            <view class="tag-row" wx:if="{{item.tags.length > 0}}">
+                <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+            </view>
+
+            <text class="coach-bio">{{item.bio}}</text>
+
+            <view class="coach-sessions" wx:if="{{item.totalCount > 0}}">
+                <view class="cs-head" data-idx="{{index}}" bindtap="toggleSessions">
+                    <view class="cs-head-left">
+                        <text class="cs-title">{{t.coachSessions}}</text>
+                        <text class="fold-arrow {{item.open ? '' : 'fold-arrow-closed'}}">▾</text>
+                    </view>
+                    <text class="cs-count">{{item.totalCount}}</text>
+                </view>
+                <block wx:if="{{item.open}}">
+                    <view
+                        class="cs-item"
+                        wx:for="{{item.sessions}}"
+                        wx:for-item="ss"
+                        wx:key="id"
+                        data-id="{{ss.id}}"
+                        bindtap="goSession"
+                    >
+                        <text class="cs-date">{{ss.label}}</text>
+                        <text class="cs-name">{{ss.title}}</text>
+                        <text class="cs-status cs-{{ss.status}}">{{ss.statusShort}}</text>
+                    </view>
+
+                    <view class="cs-rest-toggle" wx:if="{{item.restCount > 0}}" data-idx="{{index}}" bindtap="toggleRest">
+                        <text class="cs-rest-label">{{item.restLabel}}</text>
+                        <text class="cs-rest-act">{{item.restOpen ? t.foldHide : t.foldShow}}</text>
+                    </view>
+                    <block wx:if="{{item.restOpen}}">
+                        <view
+                            class="cs-item cs-item-rest"
+                            wx:for="{{item.restSessions}}"
+                            wx:for-item="ss"
+                            wx:key="id"
+                            data-id="{{ss.id}}"
+                            bindtap="goSession"
+                        >
+                            <text class="cs-date">{{ss.label}}</text>
+                            <text class="cs-name">{{ss.title}}</text>
+                            <text class="cs-status cs-{{ss.status}}">{{ss.statusShort}}</text>
+                        </view>
+                    </block>
+                </block>
+            </view>
+        </view>
+
+        <view class="foot-note">
+            <text>{{t.coachFoot}}</text>
+        </view>
+    </block>
+</view>

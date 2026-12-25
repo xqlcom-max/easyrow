@@ -1,0 +1,156 @@
+<view class="page">
+    <view class="hero">
+        <view class="hero-deco hero-deco-a"></view>
+        <view class="hero-deco hero-deco-b"></view>
+        <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
+        <text class="hero-eyebrow">{{t.heroEyebrow}}</text>
+        <text class="hero-title">{{t.heroTitle}}</text>
+        <text class="hero-sub">{{t.heroSub}}</text>
+        <view class="hero-tags">
+            <text class="hero-tag">{{t.tagTraining}}</text>
+            <text class="hero-tag">{{t.tagCap}}</text>
+            <text class="hero-tag">{{t.tagWaitlist}}</text>
+        </view>
+        <view class="hero-me" wx:if="{{myName}}" bindtap="goMine">
+            <text class="hero-me-label">{{t.currentIdentity}}</text>
+            <text class="hero-me-name">{{myName}}</text>
+            <text class="hero-me-link">{{t.viewMy}}</text>
+        </view>
+        <view class="hero-me hero-me-empty" wx:else bindtap="goMine">
+            <text>{{t.notBound}}</text>
+        </view>
+    </view>
+
+    <view class="state-card" wx:if="{{viewState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.checking}}</text>
+        <text class="state-desc">{{t.moment}}</text>
+    </view>
+
+    <view class="state-card state-card-login" wx:elif="{{viewState === 'signed-out'}}">
+        <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.loadingSessions}}</text>
+        <text class="state-desc">{{t.moment}}</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'error'}}">
+        <view class="state-icon state-icon-error">!</view>
+        <text class="state-title">{{t.loadFailed}}</text>
+        <text class="state-desc">{{errorMsg}}</text>
+        <text class="error-detail" wx:if="{{errorDetail}}">{{errorDetail}}</text>
+        <button class="ghost-button" bindtap="handleRetry">{{t.retry}}</button>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'empty'}}">
+        <view class="state-icon">○</view>
+        <text class="state-title">{{t.emptySessions}}</text>
+        <text class="state-desc">{{t.emptySessionsDesc}}</text>
+    </view>
+
+    <block wx:else>
+        <view class="demand-banner" wx:if="{{demand.length > 0}}">
+            <text class="demand-icon">↗</text>
+            <view class="demand-body">
+                <text class="demand-title">{{t.suggestAdd}}</text>
+                <text class="demand-line" wx:for="{{demand}}" wx:key="id">{{item.label}} · {{item.waitLabel}}</text>
+            </view>
+        </view>
+
+        <view class="stats">
+            <view class="stat">
+                <text class="stat-num">{{stats.openCount}}</text>
+                <text class="stat-label">{{t.statOpen}}</text>
+            </view>
+            <view class="stat stat-mid">
+                <text class="stat-num stat-num-accent">{{stats.seatsLeft}}</text>
+                <text class="stat-label">{{t.statSeats}}</text>
+            </view>
+            <view class="stat" bindtap="goMine">
+                <text class="stat-num">{{stats.myCount}}</text>
+                <text class="stat-label">{{t.statMine}}</text>
+            </view>
+        </view>
+
+        <view class="section-head">
+            <text class="section-title">{{t.sessionsTitle}}</text>
+            <text class="section-sub">{{t.today}} {{todayLabel}}</text>
+        </view>
+
+        <view class="filter-row">
+            <view class="filter-chip {{filter === item.key ? 'filter-chip-on' : ''}}" wx:for="{{filters}}" wx:key="key" data-key="{{item.key}}" bindtap="switchFilter">{{item.label}}</view>
+        </view>
+
+        <view class="filter-empty" wx:if="{{visibleSessions.length === 0}}">{{t.filterEmpty}}</view>
+
+        <view
+            class="session-card session-{{item.status}}"
+            wx:for="{{visibleSessions}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="goSession"
+        >
+            <view class="date-block date-{{item.status}} date-{{item.typeKey}}">
+                <text class="date-day">{{item.dateLabel}}</text>
+                <view class="date-inline">
+                    <text class="date-week">{{item.weekdayLabel}}</text>
+                    <text class="date-time">{{item.time}}</text>
+                </view>
+            </view>
+            <view class="session-body">
+                <view class="session-line">
+                    <text class="session-title">{{item.displayTitle}}</text>
+                    <text class="type-chip {{item.typeBadgeClass}}">{{item.typeBadge}}</text>
+                    <text class="pill pill-{{item.status}}">{{item.statusShort}}</text>
+                    <text class="session-seats">{{item.unlimited ? t.unlimitedSeats : (item.used + '/' + item.capacity)}}</text>
+                </view>
+                <view class="session-line session-line-sub">
+                    <view class="member-inline" wx:if="{{item.memberAvatars.length > 0}}">
+                        <view class="avatar-crown-wrap" wx:for="{{item.memberAvatars}}" wx:for-item="m" wx:key="name">
+                            <view class="member-dot tone-{{m.tone}} {{m.isMe ? 'member-dot-me' : ''}}">{{m.initial}}</view>
+                            <text class="crown crown-sm" wx:if="{{m.isCoach}}">👑</text>
+                        </view>
+                        <text class="member-more" wx:if="{{item.memberMore > 0}}">+{{item.memberMore}}</text>
+                    </view>
+                    <text class="session-desc" wx:if="{{item.displayDesc}}">{{item.displayDesc}}</text>
+                    <text class="type-meta" wx:if="{{item.isWater}}">{{item.waterMeta}}</text>
+                    <text class="wait-badge" wx:if="{{item.waitCount > 0}}">{{item.waitLabel}}</text>
+                    <text class="mine-tag" wx:if="{{item.isMine}}">{{t.mineTag}}</text>
+                    <text class="wait-tag" wx:elif="{{item.isWaiting}}">{{t.waitBtn}}</text>
+                    <text class="card-arrow">{{t.detail}}</text>
+                </view>
+            </view>
+            <view class="bar-track">
+                <view class="bar-fill bar-fill-{{item.status}}" style="width: {{item.percent}}%;"></view>
+            </view>
+        </view>
+
+        <view class="past" wx:if="{{past.length > 0}}">
+            <view class="past-toggle" bindtap="togglePast">
+                <view class="past-toggle-left">
+                    <text class="past-toggle-title">{{pastFoldLabel}}</text>
+                    <text class="fold-arrow {{pastOpen ? '' : 'fold-arrow-closed'}}">▾</text>
+                </view>
+                <text class="past-toggle-act">{{pastOpen ? t.foldHide : t.foldShow}}</text>
+            </view>
+            <block wx:if="{{pastOpen}}">
+                <view class="past-row" wx:for="{{past}}" wx:key="id">
+                    <text class="past-date">{{item.dateLabel}} {{item.weekdayLabel}}</text>
+                    <text class="past-name">{{item.displayTitle}}</text>
+                    <text class="past-count">{{item.used}}/{{item.capacity}} · {{item.statusShort}}</text>
+                </view>
+            </block>
+        </view>
+
+        <view class="tip">
+            <text class="tip-title">{{t.rulesTitle}}</text>
+            <text class="tip-line">{{t.rule1}}</text>
+            <text class="tip-line">{{t.rule2}}</text>
+            <text class="tip-line">{{t.rule3}}</text>
+            <text class="tip-line">{{t.rule4}}</text>
+        </view>
+    </block>
+</view>

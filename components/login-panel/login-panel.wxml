@@ -1,0 +1,9 @@
+<view class="login">
+    <image class="login-icon" src="/assets/logo.png" mode="aspectFit" />
+    <text class="login-title">{{t.loginTitle}}</text>
+    <text class="login-desc">{{t.loginDesc}}</text>
+    <button class="login-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="signIn">{{t.loginBtn}}</button>
+    <text class="login-hint">{{t.loginHint}}</text>
+    <text class="login-error" wx:if="{{error}}">{{error}}</text>
+    <text class="login-detail" wx:if="{{detail}}">{{detail}}</text>
+</view>

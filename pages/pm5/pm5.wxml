@@ -1,0 +1,250 @@
+<view class="page">
+    <!-- 顶部品牌头图（与全站一致的紫色风格） -->
+    <view class="hero">
+        <view class="hero-deco hero-deco-a"></view>
+        <view class="hero-deco hero-deco-b"></view>
+        <view class="hero-top">
+            <view class="brand">
+                <view class="brand-mark">C2</view>
+                <view class="brand-text">
+                    <text class="hero-eyebrow">{{t.pm5HeroSub}}</text>
+                    <text class="hero-title">{{t.pm5HeroTitle}}</text>
+                </view>
+            </view>
+            <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
+        </view>
+        <view class="status-row">
+            <view class="status-pill status-{{status}}">
+                <view class="status-dot"></view>
+                <text>{{statusText}}</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 今日陆上训练签到：连接 PM5 自动签到 -->
+    <view class="card checkin-card">
+        <view class="card-head">
+            <text class="card-title">{{t.pm5CheckinTitle}}</text>
+        </view>
+        <text class="card-sub">{{t.pm5CheckinSub}}</text>
+        <view class="checkin-empty" wx:if="{{today.length === 0}}">{{bound ? t.pm5CheckinNoSession : t.pm5CheckinNeedBind}}</view>
+        <view class="checkin-row" wx:for="{{today}}" wx:key="id">
+            <view class="checkin-info">
+                <text class="checkin-name">{{item.title}}</text>
+                <text class="checkin-time">{{item.time}}</text>
+            </view>
+            <text class="checkin-tag checkin-{{item.status}}">{{item.statusText}}</text>
+        </view>
+        <view class="checkin-banner checkin-banner-{{checkinTone}}" wx:if="{{checkinText}}">{{checkinText}}</view>
+    </view>
+
+    <!-- 未连接：引导 / 搜索 / 连接 / 设备列表 -->
+    <view wx:if="{{status !== 'connected'}}" class="card connect-card">
+        <block wx:if="{{status === 'idle' || status === 'error'}}">
+            <view class="hint-icon">🚣</view>
+            <text class="hint-title">{{t.pm5ConnectTitle}}</text>
+            <text class="hint-desc">{{t.pm5ConnectDesc}}</text>
+            <button class="btn-primary" bindtap="startScan">{{t.pm5ScanBtn}}</button>
+        </block>
+
+        <block wx:if="{{status === 'scanning'}}">
+            <view class="spinner"></view>
+            <text class="hint-title">{{t.pm5ScanningTitle}}</text>
+            <text class="hint-desc">{{t.pm5ScanningDesc}}</text>
+            <button class="btn-ghost" bindtap="stopScan">{{t.pm5StopScan}}</button>
+        </block>
+
+        <block wx:if="{{status === 'connecting'}}">
+            <view class="spinner"></view>
+            <text class="hint-title">{{connectingTitle}}</text>
+            <text class="hint-desc">{{t.pm5ConnectingDesc}}</text>
+        </block>
+
+        <text class="scan-hint">{{t.pm5ScanHint}}</text>
+        <view class="scan-empty" wx:if="{{scanEmpty}}">{{t.pm5ScanNoResult}}</view>
+        <view wx:if="{{devices.length > 0}}" class="device-list">
+            <text class="list-label">{{devicesLabel}}</text>
+            <view
+                wx:for="{{devices}}"
+                wx:key="deviceId"
+                class="device-item"
+                data-deviceid="{{item.deviceId}}"
+                data-name="{{item.name}}"
+                bindtap="connectDevice"
+            >
+                <view class="device-icon">📟</view>
+                <view class="device-info">
+                    <view class="device-name-row">
+                        <text class="device-name">{{item.name}}</text>
+                        <text class="device-kind {{item.likely ? 'device-kind-likely' : ''}}">{{item.kindText}}</text>
+                    </view>
+                    <text class="device-rssi">{{item.signalText}}</text>
+                </view>
+                <text class="device-arrow">›</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 已连接：实时数据面板 -->
+    <block wx:if="{{status === 'connected'}}">
+        <view class="pace-card">
+            <text class="pace-label">{{t.pm5PaceLabel}}</text>
+            <text class="pace-value">{{pace}}</text>
+            <view class="pace-sub">
+                <text>{{avgPaceText}}</text>
+                <text class="divider">·</text>
+                <text>{{strokeStateText}}</text>
+            </view>
+        </view>
+
+        <view class="grid">
+            <view class="metric">
+                <text class="metric-icon">⚡</text>
+                <text class="metric-label">{{t.pm5Power}}</text>
+                <view class="metric-value">{{power}}<text class="unit">W</text></view>
+            </view>
+            <view class="metric">
+                <text class="metric-icon">🫀</text>
+                <text class="metric-label">{{t.pm5HeartRate}}</text>
+                <view class="metric-value">{{heartRate}}<text class="unit">bpm</text></view>
+            </view>
+            <view class="metric">
+                <text class="metric-icon">🔄</text>
+                <text class="metric-label">{{t.pm5StrokeRate}}</text>
+                <view class="metric-value">{{strokeRate}}<text class="unit">spm</text></view>
+            </view>
+            <view class="metric">
+                <text class="metric-icon">🔥</text>
+                <text class="metric-label">{{t.pm5Calories}}</text>
+                <view class="metric-value">{{calories}}<text class="unit">kcal</text></view>
+            </view>
+        </view>
+
+        <view class="card data-card">
+            <view class="data-row">
+                <text class="data-label">{{t.pm5Distance}}</text>
+                <text class="data-value">{{distance}} <text class="unit">m</text></text>
+            </view>
+            <view class="data-row">
+                <text class="data-label">{{t.pm5Elapsed}}</text>
+                <text class="data-value">{{elapsed}}</text>
+            </view>
+            <view class="data-row">
+                <text class="data-label">{{t.pm5Drag}}</text>
+                <text class="data-value">{{dragFactor}} <text class="unit">dfs</text></text>
+            </view>
+            <view class="data-row">
+                <text class="data-label">{{t.pm5Erg}}</text>
+                <text class="data-value">{{ergType}} · {{workoutStateText}}</text>
+            </view>
+        </view>
+
+        <button class="btn-primary save-btn {{canSave ? '' : 'btn-disabled'}}" disabled="{{!canSave}}" bindtap="saveLog">{{saving ? t.pm5Saving : (saved ? t.pm5Saved : t.pm5SaveBtn)}}</button>
+        <text class="save-hint">{{saved ? t.pm5SavedHint : t.pm5SaveHint}}</text>
+        <button class="btn-ghost disconnect-btn" bindtap="disconnect">{{t.pm5Disconnect}}</button>
+    </block>
+
+    <!-- 个性化训练方案：以个人 2K 配速生成 -->
+    <view class="card plan-card">
+        <view class="card-head">
+            <text class="card-title">{{t.planTitle}}</text>
+            <text class="plan-edit" bindtap="openPlanEdit">{{t.planEditBtn}}</text>
+        </view>
+        <block wx:if="{{trainingPlan.has}}">
+            <view class="plan-base">
+                <text class="plan-base-label">{{t.planBaseLabel}}</text>
+                <text class="plan-base-pace">{{trainingPlan.paceText}}</text>
+                <text class="plan-base-unit">/500m</text>
+            </view>
+            <text class="plan-source">{{trainingPlan.sourceText}}</text>
+            <view class="plan-zones">
+                <view class="plan-zone-head">
+                    <text class="pz-col-name">{{t.planZoneName}} · {{t.planShortCol}}</text>
+                    <text class="pz-col-pace">{{t.planPaceCol}}</text>
+                    <text class="pz-col-delta">{{t.planDeltaCol}}</text>
+                </view>
+                <view class="plan-zone-row pz-{{item.key}}" wx:for="{{trainingPlan.zones}}" wx:key="key">
+                    <view class="pz-name">
+                        <view class="pz-zone-line">
+                            <text class="pz-zone">{{item.label}}</text>
+                            <text class="pz-short">{{item.short}}</text>
+                            <text class="pz-abbr">{{item.abbr}}</text>
+                        </view>
+                        <text class="pz-effort">{{item.effort}}</text>
+                    </view>
+                    <text class="pz-pace">{{item.paceText}}</text>
+                    <text class="pz-delta">{{item.deltaText}}</text>
+                </view>
+            </view>
+            <text class="plan-legend">{{t.planZoneLegend}}</text>
+            <text class="plan-workout-title">{{t.planWorkoutTitle}}</text>
+            <view class="plan-workout" wx:for="{{trainingPlan.workouts}}" wx:key="zone">
+                <view class="pw-top">
+                    <text class="pw-title">{{item.title}}</text>
+                    <text class="pw-pace">{{item.paceText}}</text>
+                </view>
+                <text class="pw-desc">{{item.desc}}</text>
+            </view>
+        </block>
+        <view class="plan-empty" wx:else>
+            <text class="plan-empty-t">{{t.planEmptyTitle}}</text>
+            <text class="plan-empty-d">{{t.planEmptyDesc}}</text>
+        </view>
+    </view>
+
+    <!-- 训练日志 -->
+    <view class="card logs-card">
+        <view class="card-head">
+            <text class="card-title">{{t.pm5LogsTitle}}</text>
+            <text class="card-note">{{logCountText}}</text>
+        </view>
+        <text class="logs-empty" wx:if="{{recentLogs.length === 0}}">{{t.pm5LogsEmpty}}</text>
+        <view class="log-item" wx:for="{{recentLogs}}" wx:key="id">
+            <view class="log-top">
+                <text class="log-date">{{item.dateLabel}}</text>
+                <text class="log-main">{{item.distanceText}} · {{item.durationText}}</text>
+                <text class="log-pace">{{item.paceText}}</text>
+            </view>
+            <text class="log-sub" wx:if="{{item.subText}}">{{item.subText}}</text>
+        </view>
+    </view>
+
+    <!-- 连接日志 -->
+    <view class="card conn-log-card" wx:if="{{logs.length > 0}}">
+        <text class="card-title">{{t.pm5LogTitle}}</text>
+        <view wx:for="{{logs}}" wx:key="id" class="conn-log-line">{{item.text}}</view>
+    </view>
+
+    <!-- 2K 成绩修正弹层：时间输入器（分 / 秒 / 0.1 秒三列滚轮） -->
+    <view class="mask" wx:if="{{planEditOpen}}" bindtap="closePlanEdit">
+        <view class="sheet" catchtap="noop">
+            <view class="sheet-head">
+                <text class="sheet-title">{{t.planEditTitle}}</text>
+                <text class="sheet-close" bindtap="closePlanEdit">×</text>
+            </view>
+            <text class="sheet-desc">{{t.planEditDesc}}</text>
+            <view class="plan-preview">{{planPickPreview}}</view>
+            <view class="time-picker-wrap">
+                <view class="tp-col-head">
+                    <text class="tp-col-label">{{t.planMinUnit}}</text>
+                    <text class="tp-col-label">{{t.planSecUnit}}</text>
+                    <text class="tp-col-label">{{t.planTenthUnit}}</text>
+                </view>
+                <picker-view class="time-picker" value="{{planPickValue}}" bindchange="onPlanPickChange" indicator-style="height: 88rpx;">
+                    <picker-view-column>
+                        <view class="tp-item" wx:for="{{planMinutes}}" wx:key="*this">{{item}}</view>
+                    </picker-view-column>
+                    <picker-view-column>
+                        <view class="tp-item" wx:for="{{planSeconds}}" wx:key="*this">{{item}}</view>
+                    </picker-view-column>
+                    <picker-view-column>
+                        <view class="tp-item" wx:for="{{planTenths}}" wx:key="*this">.{{item}}</view>
+                    </picker-view-column>
+                </picker-view>
+            </view>
+            <text class="sheet-hint">{{t.planEditHint}}</text>
+            <button class="btn-primary plan-save" bindtap="savePlanTwoK">{{t.planSaveBtn}}</button>
+            <button class="plan-clear" bindtap="clearPlanTwoK">{{t.planClearBtn}}</button>
+        </view>
+    </view>
+</view>

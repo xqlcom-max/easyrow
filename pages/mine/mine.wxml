@@ -1,0 +1,365 @@
+<view class="page">
+    <view class="state-card" wx:if="{{viewState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.checking}}</text>
+    </view>
+
+    <view class="state-card state-card-login" wx:elif="{{viewState === 'signed-out'}}">
+        <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.loading}}</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'error'}}">
+        <view class="state-icon state-icon-error">!</view>
+        <text class="state-title">{{t.loadFailed}}</text>
+        <text class="state-desc">{{t.readError}}</text>
+        <text class="error-detail" wx:if="{{errorDetail}}">{{errorDetail}}</text>
+        <button class="ghost-button" bindtap="handleRetry">{{t.retry}}</button>
+    </view>
+
+    <block wx:else>
+        <view class="profile">
+            <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
+            <view class="avatar-crown-wrap">
+                <image class="profile-avatar profile-avatar-img" wx:if="{{profile.avatar}}" src="{{profile.avatar}}" mode="aspectFill" />
+                <view class="profile-avatar tone-{{mine.tone}}" wx:else>{{mine.initial}}</view>
+                <text class="crown" wx:if="{{isCoach}}">👑</text>
+            </view>
+            <view class="profile-body">
+                <text class="profile-name" wx:if="{{mine.myName}}">{{mine.myName}}<text class="coach-cert" wx:if="{{isCoach}}"> · {{t.coachCertified}}</text></text>
+                <text class="profile-name profile-name-empty" wx:else>{{t.noName}}</text>
+                <text class="profile-sub" wx:if="{{mine.myName}}">{{profile.memberId ? profile.memberId + ' · ' : ''}}{{t.boundSub}}</text>
+                <text class="profile-sub" wx:else>{{t.unboundSub}}</text>
+            </view>
+            <view class="profile-switch" wx:if="{{!mine.myName}}" bindtap="openPicker">{{t.wxAuthBtn}}</view>
+            <view class="profile-lock" wx:else>🔒 {{t.verifiedBadge}}</view>
+        </view>
+
+        <!-- 微信已登录但未认证：引导选择本人姓名完成微信号绑定 -->
+        <view class="info-card auth-card" wx:if="{{!mine.myName}}">
+            <view class="info-head">
+                <text class="info-title">{{t.wxAuthTitle}}</text>
+                <text class="info-edit" bindtap="openPicker">{{t.wxAuthBtn}}</text>
+            </view>
+            <text class="auth-desc">{{t.wxAuthDesc}}</text>
+            <button class="primary-btn auth-btn" bindtap="openPicker">{{t.wxAuthBtn}}</button>
+        </view>
+
+        <!-- 已认证但缺手机号/微信号：提示补全注册信息 -->
+        <view class="info-card notice-card" wx:if="{{profileIncomplete}}">
+            <view class="notice-row">
+                <text class="notice-text">{{t.pfIncomplete}}</text>
+                <text class="info-edit" bindtap="openProfileEdit">{{t.pfFillNow}}</text>
+            </view>
+        </view>
+
+        <view class="stats">
+            <view class="stat">
+                <text class="stat-num">{{mine.totalCount}}</text>
+                <text class="stat-label">{{t.statMine}}</text>
+            </view>
+            <view class="stat stat-mid">
+                <text class="stat-num stat-num-accent">{{mine.activeCount}}</text>
+                <text class="stat-label">{{t.upcoming}}</text>
+            </view>
+            <view class="stat" bindtap="goIndex">
+                <text class="stat-num">{{mine.totalCount - mine.activeCount}}</text>
+                <text class="stat-label">{{t.past}}</text>
+            </view>
+        </view>
+
+        <view class="info-card">
+            <view class="info-head">
+                <view class="info-head-left" bindtap="toggleProfileFold">
+                    <text class="info-title">{{t.profileTitle}}</text>
+                    <text class="fold-arrow {{profileFold ? '' : 'fold-arrow-closed'}}">▾</text>
+                </view>
+                <text class="info-edit" bindtap="openProfileEdit">{{t.profileEdit}}</text>
+            </view>
+            <block wx:if="{{profileFold}}">
+                <view class="info-row" wx:for="{{profileRows}}" wx:key="key">
+                    <text class="info-k">{{item.label}}</text>
+                    <text class="info-v {{item.value ? '' : 'info-empty'}}">{{item.value || t.pfNotSet}}</text>
+                </view>
+            </block>
+        </view>
+
+        <view class="info-card ability-card">
+            <view class="info-head">
+                <view class="info-head-left" bindtap="toggleAbilityFold">
+                    <text class="info-title">{{t.abTitle}}</text>
+                    <text class="fold-arrow {{abilityFold ? '' : 'fold-arrow-closed'}}">▾</text>
+                </view>
+                <text class="info-edit" bindtap="openAbilityEdit">{{t.abSelfFill}}</text>
+            </view>
+            <block wx:if="{{abilityFold}}">
+            <view class="ability-counts">
+                <text class="ability-count">{{abilityWaterText}}</text>
+                <text class="ability-count">{{abilityLandText}}</text>
+            </view>
+            <text class="ability-stat" wx:if="{{abilityStatText}}">{{abilityStatText}}</text>
+            <text class="ability-pm5" wx:if="{{ability.pm5Sessions > 0}}">{{ability.pm5Text}}</text>
+            <view class="self-phys" wx:if="{{selfPhysRows.length > 0}}">
+                <text class="self-phys-item" wx:for="{{selfPhysRows}}" wx:key="key">{{item.label}} {{item.value}}</text>
+            </view>
+            <block wx:if="{{ability.has || ability.derived || ability.dims.length > 0}}">
+                <view class="radar-wrap">
+                    <canvas type="2d" id="abilityRadar" class="radar-canvas"></canvas>
+                </view>
+                <view class="ability-tags">
+                    <text class="ability-tag" wx:for="{{ability.tags}}" wx:key="*this">{{item}}</text>
+                    <text class="ability-tag ability-tag-self" wx:for="{{ability.selfTags}}" wx:key="*this">{{item}}</text>
+                </view>
+                <view class="ability-foot">
+                    <text class="ability-avg">{{abilityOverallText}}</text>
+                    <text class="ability-level">{{ability.levelLabel}}</text>
+                </view>
+                <text class="ability-note" wx:if="{{ability.note}}">{{ability.note}}</text>
+            </block>
+            <view class="ability-empty" wx:else>
+                <text class="ability-empty-t">{{t.abEmpty}}</text>
+                <text class="ability-empty-d">{{t.abEmptyDesc}}</text>
+                <button class="ghost-button" bindtap="openAbilityEdit">{{t.abStart}}</button>
+            </view>
+            </block>
+        </view>
+
+        <view class="section-head">
+            <text class="section-title">{{t.mySignups}}</text>
+            <text class="section-sub">{{countLabel}}</text>
+        </view>
+
+        <view class="empty-card" wx:if="{{mine.activeItems.length === 0}}">
+            <view class="state-icon">○</view>
+            <text class="empty-title">{{t.emptyMine}}</text>
+            <text class="empty-desc">{{t.emptyMineDesc}}</text>
+            <button class="ghost-button" bindtap="goIndex">{{t.goPick}}</button>
+        </view>
+
+        <view class="signup-card" wx:for="{{mine.activeItems}}" wx:key="id">
+            <view class="sc-main" data-id="{{item.id}}" bindtap="goSession">
+                <view class="sc-date">
+                    <text class="sc-day">{{item.dateLabel}}</text>
+                    <text class="sc-week">{{item.weekdayLabel}}</text>
+                </view>
+                <view class="sc-body">
+                    <view class="sc-top">
+                        <text class="sc-title">{{item.displayTitle}}</text>
+                        <text class="sc-check" wx:if="{{item.checkedIn}}">{{t.checkedInTag}}</text>
+                        <text class="pill pill-{{item.status}}">{{item.statusText}}</text>
+                    </view>
+                    <text class="sc-meta">{{item.time}} · {{item.unlimited ? t.unlimitedSeats : (item.used + '/' + item.capacity)}}</text>
+                    <text class="sc-meta">{{t.signupAt}} {{item.signedAt}}</text>
+                </view>
+            </view>
+            <view class="sc-foot" wx:if="{{item.status !== 'ended'}}">
+                <text class="sc-link" data-id="{{item.id}}" bindtap="goSession">{{t.viewSession}}</text>
+                <text class="sc-cancel" data-id="{{item.id}}" bindtap="handleCancel">{{t.cancelBtn}}</text>
+            </view>
+        </view>
+
+        <block wx:if="{{mine.pastItems.length > 0}}">
+            <view class="past-toggle" bindtap="togglePast">
+                <text class="past-toggle-title">{{pastFoldLabel}}</text>
+                <text class="past-toggle-act">{{pastOpen ? t.foldHide : t.foldShow}}</text>
+            </view>
+            <block wx:if="{{pastOpen}}">
+                <view class="signup-card signup-card-past" wx:for="{{mine.pastItems}}" wx:key="id">
+                    <view class="sc-main" data-id="{{item.id}}" bindtap="goSession">
+                        <view class="sc-date">
+                            <text class="sc-day">{{item.dateLabel}}</text>
+                            <text class="sc-week">{{item.weekdayLabel}}</text>
+                        </view>
+                        <view class="sc-body">
+                            <view class="sc-top">
+                                <text class="sc-title">{{item.displayTitle}}</text>
+                                <text class="pill pill-{{item.status}}">{{item.statusText}}</text>
+                            </view>
+                            <text class="sc-meta">{{item.time}} · {{item.unlimited ? t.unlimitedSeats : (item.used + '/' + item.capacity)}}</text>
+                            <text class="sc-meta">{{t.signupAt}} {{item.signedAt}}</text>
+                        </view>
+                    </view>
+                </view>
+            </block>
+        </block>
+
+        <view wx:if="{{mine.waitItems.length > 0}}">
+            <view class="section-head">
+                <text class="section-title">{{t.myWaitlist}}</text>
+                <text class="section-sub">{{mine.waitItems.length}}</text>
+            </view>
+            <view class="signup-card wait-card" wx:for="{{mine.waitItems}}" wx:key="id">
+                <view class="sc-main" data-id="{{item.id}}" bindtap="goSession">
+                    <view class="sc-date">
+                        <text class="sc-day">{{item.dateLabel}}</text>
+                        <text class="sc-week">{{item.weekdayLabel}}</text>
+                    </view>
+                    <view class="sc-body">
+                        <view class="sc-top">
+                            <text class="sc-title">{{item.displayTitle}}</text>
+                            <text class="pill pill-red">{{t.waitBtn}}</text>
+                        </view>
+                        <text class="sc-meta">{{item.time}}</text>
+                        <text class="sc-meta">{{t.waitingBar}}</text>
+                    </view>
+                </view>
+                <view class="sc-foot">
+                    <text class="sc-link" data-id="{{item.id}}" bindtap="goSession">{{t.viewSession}}</text>
+                    <text class="sc-cancel" data-id="{{item.id}}" bindtap="handleLeaveWait">{{t.cancelWaitBtn}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="admin-zone" wx:if="{{isAdmin}}">
+            <view class="admin-btn" bindtap="goAdmin">
+                <text class="admin-btn-t">{{t.adminZone}}</text>
+                <text class="admin-btn-s">{{t.adminZoneSub}}</text>
+            </view>
+        </view>
+
+        <view class="account-row">
+            <text class="account-email">{{signedInLabel}}</text>
+            <text class="account-out" bindtap="onSignOut">{{t.signOut}}</text>
+        </view>
+
+        <view class="foot-note">
+            <text>{{t.dataNote}}</text>
+        </view>
+
+        <member-picker
+            visible="{{pickerVisible}}"
+            title="{{t.pickerTitle}}"
+            hint="{{pickerHint}}"
+            selected="{{mine.myName}}"
+            members="{{members}}"
+            lang="{{lang}}"
+            allow-custom="{{false}}"
+            registerable="{{true}}"
+            search-first="{{true}}"
+            bind:select="handlePick"
+            bind:register="onPickRegister"
+            bind:close="closePicker"
+        />
+
+        <!-- 新用户自助注册弹层：不在会员名单里的新同学，填写姓名 + 手机号 + 微信号后自动加入名单并认证 -->
+        <view class="mask" wx:if="{{registerOpen}}" bindtap="closeRegisterNew">
+            <view class="sheet" catchtap="noop">
+                <view class="sheet-head">
+                    <text class="sheet-title">{{t.newUserTitle}}</text>
+                    <text class="sheet-close" bindtap="closeRegisterNew">{{t.close}}</text>
+                </view>
+                <scroll-view class="sheet-body" scroll-y enhanced show-scrollbar="{{false}}">
+                    <text class="field-hint">{{t.newUserHint}}</text>
+                    <view class="field">
+                        <text class="field-label">{{t.newUserName}} *</text>
+                        <input class="field-input" maxlength="30" value="{{registerForm.name}}" data-field="name" bindinput="onRegisterField" placeholder="{{t.newUserNamePh}}" />
+                    </view>
+                    <view class="field">
+                        <text class="field-label">{{t.pfPhone}} *</text>
+                        <input class="field-input" type="number" maxlength="20" value="{{registerForm.phone}}" data-field="phone" bindinput="onRegisterField" placeholder="{{t.pfNotSet}}" />
+                    </view>
+                    <view class="field">
+                        <text class="field-label">{{t.pfWechat}} *</text>
+                        <input class="field-input" maxlength="40" value="{{registerForm.wechat}}" data-field="wechat" bindinput="onRegisterField" placeholder="{{t.pfNotSet}}" />
+                    </view>
+                    <text class="field-hint">{{t.newUserNote}}</text>
+                </scroll-view>
+                <view class="sheet-foot">
+                    <button class="primary-btn save-btn" bindtap="submitRegisterNew">{{t.newUserSubmit}}</button>
+                </view>
+            </view>
+        </view>
+
+        <!-- 个人资料编辑弹层 -->
+        <view class="mask" wx:if="{{editOpen}}" bindtap="closeProfileEdit">
+            <view class="sheet" catchtap="noop">
+                <view class="sheet-head">
+                    <text class="sheet-title">{{registerMode ? t.registerTitle : t.profileTitle}}</text>
+                    <text class="sheet-close" bindtap="closeProfileEdit">{{t.close}}</text>
+                </view>
+                <scroll-view class="sheet-body" scroll-y enhanced show-scrollbar="{{false}}">
+                    <text class="field-hint" wx:if="{{registerMode}}">{{t.registerHint}}</text>
+                <view class="avatar-edit-row">
+                    <image class="avatar-preview" wx:if="{{form.avatar}}" src="{{form.avatar}}" mode="aspectFill" />
+                    <view class="avatar-preview avatar-preview-empty" wx:else>{{mine.initial}}</view>
+                    <button class="ghost-button avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">{{t.pfChangeAvatar}}</button>
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.pfPhone}}</text>
+                    <input class="field-input" type="number" maxlength="20" value="{{form.phone}}" data-field="phone" bindinput="onProfileField" placeholder="{{t.pfNotSet}}" />
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.pfWechat}}</text>
+                    <input class="field-input" maxlength="40" value="{{form.wechat}}" data-field="wechat" bindinput="onProfileField" placeholder="{{t.pfNotSet}}" />
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.pfGender}}</text>
+                    <view class="chip-row">
+                        <view class="chip {{form.gender === item.v ? 'chip-on' : ''}}" wx:for="{{genderOptions}}" wx:key="v" data-v="{{item.v}}" bindtap="pickGender">{{item.label}}</view>
+                    </view>
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.pfBirthday}}</text>
+                    <view class="birth-row">
+                        <picker class="birth-picker" mode="date" value="{{form.birthday}}" bindchange="onBirthdayChange">
+                            <view class="field-input picker-value">{{form.birthday || t.pfPickBirthday}}</view>
+                        </picker>
+                        <text class="birth-clear" wx:if="{{form.birthday}}" bindtap="clearBirthday">{{t.clear || '×'}}</text>
+                    </view>
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.pfEmergencyName}}</text>
+                    <input class="field-input" maxlength="30" value="{{form.emergency_name}}" data-field="emergency_name" bindinput="onProfileField" placeholder="{{t.pfNotSet}}" />
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.pfEmergencyPhone}}</text>
+                    <input class="field-input" type="number" maxlength="20" value="{{form.emergency_phone}}" data-field="emergency_phone" bindinput="onProfileField" placeholder="{{t.pfNotSet}}" />
+                </view>
+                <text class="field-hint">{{t.pfHint}}</text>
+                </scroll-view>
+                <view class="sheet-foot">
+                    <button class="primary-btn save-btn" bindtap="saveProfile">{{t.save}}</button>
+                </view>
+            </view>
+        </view>
+
+        <!-- 本人自填画像：身体数据 + 属性标签（六维分数由过往数据生成、后台可编辑） -->
+        <view class="mask" wx:if="{{selfOpen}}" bindtap="closeAbilityEdit">
+            <view class="sheet" catchtap="noop">
+                <view class="sheet-head">
+                    <view class="sheet-titles">
+                        <text class="sheet-title">{{t.abSelfFill}}</text>
+                        <text class="sheet-sub">{{t.abSelfFillHint}}</text>
+                    </view>
+                    <text class="sheet-close" bindtap="closeAbilityEdit">{{t.close}}</text>
+                </view>
+                <scroll-view scroll-y class="sheet-body">
+                    <view class="field">
+                        <text class="field-label">{{t.phHeight}}</text>
+                        <input class="field-input" type="digit" maxlength="6" value="{{selfForm.height_cm}}" data-field="height_cm" bindinput="onSelfField" placeholder="175" />
+                    </view>
+                    <view class="field">
+                        <text class="field-label">{{t.phWeight}}</text>
+                        <input class="field-input" type="digit" maxlength="6" value="{{selfForm.weight_kg}}" data-field="weight_kg" bindinput="onSelfField" placeholder="68" />
+                    </view>
+                    <view class="field">
+                        <text class="field-label">{{t.phArmspan}}</text>
+                        <input class="field-input" type="digit" maxlength="6" value="{{selfForm.armspan_cm}}" data-field="armspan_cm" bindinput="onSelfField" placeholder="178" />
+                    </view>
+                    <view class="field">
+                        <text class="field-label">{{t.abTagsLabel}}</text>
+                        <input class="field-input" maxlength="200" value="{{selfForm.self_tags}}" data-field="self_tags" bindinput="onSelfField" placeholder="{{t.abTagsPh}}" />
+                    </view>
+                    <text class="field-hint">{{t.abSelfFillNote}}</text>
+                </scroll-view>
+                <view class="sheet-foot">
+                    <button class="primary-btn save-btn" bindtap="onAbilitySave">{{t.save}}</button>
+                </view>
+            </view>
+        </view>
+    </block>
+</view>
