@@ -83,7 +83,12 @@ function mapSession(row) {
         capacity: typeof row.capacity === 'number' ? row.capacity : 8,
         carried: typeof row.carried === 'number' ? row.carried : 0,
         archived: !!row.archived,
-        type: row.session_type === 'water' ? 'water' : (row.session_type === 'strength' ? 'strength' : 'land'),
+        type: row.session_type === 'water' ? 'water'
+            : (row.session_type === 'strength' ? 'strength'
+                : (row.session_type === 'other' ? 'other' : 'land')),
+        // 「其他」类型的手动输入名称（中文必填 / 英文可选），随场次一起下发用于类型徽章
+        typeLabel: row.session_type_label || '',
+        typeLabelEn: row.session_type_label_en || '',
         boatType: row.boat_type || '',
         boatCount: Number(row.boat_count) || 1,
         boats: rawBoats(row.boats),
@@ -101,6 +106,7 @@ function mapCoach(row) {
         tone: row.tone || 'navy',
         tags: Array.isArray(row.tags) ? row.tags : [],
         bio: row.bio || '',
+        memberId: row.member_id || '', // 教练本人自编辑的判定依据（coaches.member_id ↔ profiles.member_id）
         placeholder: false,
     };
 }
@@ -116,16 +122,28 @@ function mapMember(row) {
 let _sessionPromise = null;
 let _profilePromise = null;
 let _adminPromise = null;
+let _shopAdminPromise = null;
+let _coachAdminPromise = null;
+let _opsAdminPromise = null;
+let _viewerPromise = null;
 
 function clearSessionCache() {
     _sessionPromise = null;
     _profilePromise = null;
     _adminPromise = null;
+    _shopAdminPromise = null;
+    _coachAdminPromise = null;
+    _opsAdminPromise = null;
+    _viewerPromise = null;
 }
 
 function clearProfileCache() {
     _profilePromise = null;
     _adminPromise = null;
+    _shopAdminPromise = null;
+    _coachAdminPromise = null;
+    _opsAdminPromise = null;
+    _viewerPromise = null;
 }
 
 // 取当前登录会话（带缓存，并发调用共享同一次请求；失败不缓存，便于重试）
@@ -316,6 +334,99 @@ async function saveMyProfile(input) {
     });
 }
 
+// 本人的公开展示信息（个人简介 + 标签）：只写 profiles 本人行的 bio/tags，
+// 绝不触碰 member_id / display_name / role；姓名与编号仍由微信认证绑定决定。
+// 服务端 save_my_showcase 以 auth.uid() 定位本人，游客与未登录无法调用（RPC 仅授权 authenticated）。
+function splitTags(input) {
+    const src = Array.isArray(input) ? input : String(input == null ? '' : input).split(/[,，;；\s、]+/);
+    return src.map(function (x) { return String(x == null ? '' : x).trim().slice(0, 20); })
+        .filter(function (x) { return !!x; }).slice(0, 6);
+}
+
+async function saveMyShowcase(input) {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: null, error: ERR.NOT_SIGNED_IN };
+        const src = input || {};
+        const res = await cloud.database.rpc('save_my_showcase', {
+            p_bio: String(src.bio == null ? '' : src.bio).trim().slice(0, 300),
+            p_tags: splitTags(src.tags),
+        });
+        if (res.error) {
+            const msg = String(res.error.message || '');
+            if (msg.indexOf('NOT_SIGNED_IN') >= 0) return { data: null, error: ERR.NOT_SIGNED_IN };
+            return fail(res.error, null, 'save_my_showcase');
+        }
+        clearProfileCache();
+        return { data: (res.data && res.data[0]) || null, error: null };
+    });
+}
+
+// 教练编辑自己的教练卡（简介/标签/中英文头衔）：服务端按 profiles.member_id 找
+// coaches.member_id 且 active 的那张卡，找不到就 NOT_COACH，天然限定「只能改自己」。
+async function saveMyCoachCard(input) {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: null, error: ERR.NOT_SIGNED_IN };
+        const src = input || {};
+        const clip = function (v, n) { return String(v == null ? '' : v).trim().slice(0, n); };
+        const res = await cloud.database.rpc('save_my_coach_card', {
+            p_bio: clip(src.bio, 300),
+            p_tags: splitTags(src.tags),
+            p_role: clip(src.role, 20),
+            p_role_en: clip(src.role_en, 40),
+        });
+        if (res.error) {
+            const msg = String(res.error.message || '');
+            if (msg.indexOf('NOT_SIGNED_IN') >= 0) return { data: null, error: ERR.NOT_SIGNED_IN };
+            if (msg.indexOf('NOT_BOUND') >= 0) return { data: null, error: ERR.NOT_BOUND };
+            if (msg.indexOf('NOT_COACH') >= 0) return { data: null, error: { code: 'NOT_COACH', message: '仅认证教练可编辑自己的介绍' } };
+            return fail(res.error, null, 'save_my_coach_card');
+        }
+        return { data: (res.data && res.data[0]) || null, error: null };
+    });
+}
+
+// ---------- 公开个人主页（v4.21.8 全局下探） ----------
+// 一切数据源均公开可读（profiles/coaches/members/sessions/bookings 全有 read_all 策略），
+// 游客也能浏览；不暴露手机号/微信号/紧急联系人等私密字段，只取展示列。
+async function getPublicProfile(memberId) {
+    return safely(async () => {
+        const id = String(memberId || '').trim();
+        if (!id) return { data: null, error: ERR.NOT_FOUND };
+        const [pRes, cRes, mRes] = await Promise.all([
+            cloud.database.from('profiles').select('member_id,display_name,avatar,bio,tags,role').eq('member_id', id).maybeSingle(),
+            cloud.database.from('coaches').select('id,name,en_name,role,role_en,initials,tone,tags,bio,member_id,active').eq('member_id', id).maybeSingle(),
+            cloud.database.from('members').select('id,name').eq('id', id).maybeSingle(),
+        ]);
+        if (pRes.error) return fail(pRes.error, null, 'profiles.public');
+        if (cRes.error) return fail(cRes.error, null, 'coaches.public');
+        if (mRes.error) return fail(mRes.error, null, 'members.public');
+        const p = pRes.data || null;
+        const c = cRes.data || null;
+        const m = mRes.data || null;
+        if (!p && !c && !m) return { data: null, error: ERR.NOT_FOUND };
+        const name = (p && p.display_name) || (m && m.name) || (c && c.name) || '';
+        return {
+            data: {
+                memberId: id,
+                name: name,
+                avatar: (p && p.avatar) || '',
+                bio: (c && c.bio) || (p && p.bio) || '', // 教练卡简介优先（带训信息更完整）
+                tags: (c && Array.isArray(c.tags) && c.tags.length ? c.tags : (p && Array.isArray(p.tags) ? p.tags : [])) || [],
+                // 教练身份：coaches 表有对应卡即认证教练
+                isCoach: !!(c && c.active),
+                coachRole: c ? (c.role || '') : '',
+                coachRoleEn: c ? (c.role_en || '') : '',
+                coachId: c ? c.id : '',
+                coachInitials: c ? (c.initials || (name ? name.slice(0, 1) : '?')) : '',
+                coachTone: c ? (c.tone || 'navy') : '',
+            },
+            error: null,
+        };
+    });
+}
+
 // 是否管理员（带缓存：后台入口与场次页共用；资料变更/退出登录时清空）
 function isAdmin() {
     if (!_adminPromise) {
@@ -330,11 +441,77 @@ function isAdmin() {
     return _adminPromise;
 }
 
+// 是否商城管理员（分级后台：商城管理员只管积分商城；超级管理员也是商城管理员）。
+// 调云端 is_shop_admin RPC（shop_managers JOIN profiles 判定，绑定微信后自动生效）。
+function isShopAdmin() {
+    if (!_shopAdminPromise) {
+        _shopAdminPromise = (async function () {
+            if (await isAdmin()) return true; // 超级管理员拥有商城管理员全部权限
+            const res = await safely(async () => cloud.database.rpc('is_shop_admin', {}));
+            if (res.error) return false;
+            return !!(res.data && res.data[0] && res.data[0].is_shop_admin === true);
+        })();
+        _shopAdminPromise.then(function (r) {
+            if (!r) _shopAdminPromise = null;
+        });
+    }
+    return _shopAdminPromise;
+}
+
+// 是否教练（v4.21.9 由「教练管理员」更名：发布训练场次 + 水训/陆训核销；超级管理员继承全部权限）。
+// 云端 is_coach_admin RPC 判定 coach_members JOIN profiles，绑定微信后自动生效。
+function isCoachAdmin() {
+    if (!_coachAdminPromise) {
+        _coachAdminPromise = (async function () {
+            if (await isAdmin()) return true;
+            const res = await safely(async () => cloud.database.rpc('is_coach_admin', {}));
+            if (res.error) return false;
+            return !!(res.data && res.data[0] && res.data[0].is_coach_admin === true);
+        })();
+        _coachAdminPromise.then(function (r) {
+            if (!r) _coachAdminPromise = null;
+        });
+    }
+    return _coachAdminPromise;
+}
+
+// 是否运营管理员（v4.21.9：管理教练与会员名册；超级管理员继承全部权限）。
+// 云端 is_ops_admin RPC 判定 ops_managers JOIN profiles，绑定微信后自动生效。
+function isOpsAdmin() {
+    if (!_opsAdminPromise) {
+        _opsAdminPromise = (async function () {
+            if (await isAdmin()) return true;
+            const res = await safely(async () => cloud.database.rpc('is_ops_admin', {}));
+            if (res.error) return false;
+            return !!(res.data && res.data[0] && res.data[0].is_ops_admin === true);
+        })();
+        _opsAdminPromise.then(function (r) {
+            if (!r) _opsAdminPromise = null;
+        });
+    }
+    return _opsAdminPromise;
+}
+
+// 是否数据观察员（L3：只读统计与导出；超级管理员继承）。
+function isViewer() {
+    if (!_viewerPromise) {
+        _viewerPromise = (async function () {
+            if (await isAdmin()) return true;
+            const res = await safely(async () => cloud.database.rpc('is_viewer', {}));
+            if (res.error) return false;
+            return !!(res.data && res.data[0] && res.data[0].is_viewer === true);
+        })();
+        _viewerPromise.then(function (r) {
+            if (!r) _viewerPromise = null;
+        });
+    }
+    return _viewerPromise;
+}
+
 // ---------- 报名（全球同步，云端计数） ----------
+// 游客也可读（bookings 对 anon 开放只读）：游客浏览首页/场次页需要报名名单渲染列表。
 async function getAllSignups() {
     return safely(async () => {
-        const sessionRes = await getSession();
-        if (!sessionRes.data) return { data: {}, error: ERR.NOT_SIGNED_IN };
         const res = await cloud.database.from('bookings').select('*').eq('status', 'booked').order('created_at', { ascending: true });
         if (res.error) return fail(res.error, null, 'bookings');
         const grouped = {};
@@ -750,6 +927,151 @@ async function getMyLogs(limit) {
     });
 }
 
+// ---------- 积分系统 ----------
+function mapLedger(row) {
+    const r = row || {};
+    return {
+        id: r.id,
+        delta: Number(r.delta) || 0,
+        reason: r.reason || '',
+        sessionId: r.session_id || '',
+        createdAt: r.created_at || '',
+        meta: r.meta || {},
+    };
+}
+
+function mapShopItem(row) {
+    const r = row || {};
+    return {
+        id: r.id,
+        title: r.title || '',
+        titleEn: r.title_en || '',
+        desc: r.description || '',
+        descEn: r.description_en || '',
+        cost: Number(r.cost) || 0,
+        stock: typeof r.stock === 'number' ? r.stock : -1,
+        image: r.image || '',
+        soldOut: r.stock === 0,
+    };
+}
+
+function mapRedemption(row) {
+    const r = row || {};
+    return {
+        id: r.id,
+        itemTitle: r.item_title || '',
+        cost: Number(r.cost) || 0,
+        code: r.code || '',
+        redeemedAt: r.redeemed_at || '',
+        createdAt: r.created_at || '',
+    };
+}
+
+// 积分余额 + 明细（RLS 仅本人）
+async function getMyPoints(limit) {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: null, error: ERR.NOT_SIGNED_IN };
+        const res = await cloud.database
+            .from('point_ledger')
+            .select('id,delta,reason,session_id,meta,created_at')
+            .order('created_at', { ascending: false })
+            .limit(limit || 50);
+        if (res.error) return fail(res.error, null, 'point_ledger');
+        const rows = (res.data || []).map(mapLedger);
+        let balance = 0;
+        rows.forEach(function (r) { balance += r.delta; });
+        return { data: { balance: balance, ledger: rows }, error: null };
+    });
+}
+
+// 商城商品列表（RLS 只返回上架商品）
+async function getShopItems() {
+    return safely(async () => {
+        // 游客可读（shop_items 对 anon 开放只读）：审核要求先体验后登录，游客可逛商城，兑换时再引导登录。
+        const res = await cloud.database
+            .from('shop_items')
+            .select('id,title,title_en,description,description_en,cost,stock,active,sort_order,image')
+            .order('sort_order', { ascending: true });
+        if (res.error) return fail(res.error, null, 'shop_items');
+        return { data: (res.data || []).map(mapShopItem), error: null };
+    });
+}
+
+// 兑换记录（RLS 仅本人）
+async function getMyRedemptions() {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: [], error: ERR.NOT_SIGNED_IN };
+        const res = await cloud.database
+            .from('redemptions')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(20);
+        if (res.error) return fail(res.error, null, 'redemptions');
+        return { data: (res.data || []).map(mapRedemption), error: null };
+    });
+}
+
+// 积分商城兑换：服务端原子校验余额/库存并扣分，返回 8 位兑换码
+async function redeemShopItem(itemId) {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: null, error: ERR.NOT_SIGNED_IN };
+        if (!itemId) return { data: null, error: ERR.NOT_FOUND };
+        const res = await cloud.database.rpc('redeem_shop_item', { p_item_id: itemId });
+        if (res.error) {
+            const msg = String(res.error.message || '');
+            if (msg.indexOf('NOT_ENOUGH') >= 0) return { data: null, error: { code: 'NOT_ENOUGH', message: '积分不足' } };
+            if (msg.indexOf('SOLD_OUT') >= 0) return { data: null, error: { code: 'SOLD_OUT', message: '商品已兑完' } };
+            if (msg.indexOf('ITEM_NOT_FOUND') >= 0) return { data: null, error: { code: 'NOT_FOUND', message: '商品不存在或已下架' } };
+            if (msg.indexOf('NOT_SIGNED_IN') >= 0) return { data: null, error: ERR.NOT_SIGNED_IN };
+            if (msg.indexOf('NOT_BOUND') >= 0) return { data: null, error: ERR.NOT_BOUND };
+            return fail(res.error, null, 'redeem_shop_item');
+        }
+        return { data: jsonResult(res.data), error: null };
+    });
+}
+
+// 签到积分发放：签到后调用；服务端幂等，重复调用不重复发
+async function grantCheckinPoints(sessionId) {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: null, error: ERR.NOT_SIGNED_IN };
+        if (!sessionId) return { data: null, error: ERR.NOT_FOUND };
+        const res = await cloud.database.rpc('grant_points_for_checkin', { p_session_id: sessionId });
+        if (res.error) {
+            const msg = String(res.error.message || '');
+            // 未签到/未报名时静默返回 null（不算业务错误，积分本就只在签到后发）
+            if (msg.indexOf('NOT_CHECKED_IN') >= 0 || msg.indexOf('NOT_BOOKED') >= 0) return { data: null, error: null };
+            return fail(res.error, null, 'grant_points_for_checkin');
+        }
+        return { data: jsonResult(res.data), error: null };
+    });
+}
+
+// PM5 训练积分发放：保存训练日志后调用；每天首条有效训练 +8，服务端幂等
+async function grantPm5Points() {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: null, error: ERR.NOT_SIGNED_IN };
+        const res = await cloud.database.rpc('grant_points_for_pm5', {});
+        if (res.error) return fail(res.error, null, 'grant_points_for_pm5');
+        return { data: jsonResult(res.data), error: null };
+    });
+}
+
+// 今日团队 PM5 看板（所有人今日有效日志聚合，按距离排序）
+async function getTeamToday() {
+    return safely(async () => {
+        const sessionRes = await getSession();
+        if (!sessionRes.data) return { data: null, error: ERR.NOT_SIGNED_IN };
+        const res = await cloud.database.rpc('team_pm5_today', {});
+        if (res.error) return fail(res.error, null, 'team_pm5_today');
+        return { data: jsonResult(res.data), error: null };
+    });
+}
+
 function todayStr() {
     const d = new Date();
     const p = function (n) { return n < 10 ? '0' + n : '' + n; };
@@ -768,11 +1090,18 @@ module.exports = {
     bindMember,
     registerMember,
     saveMyProfile,
+    saveMyShowcase,
+    saveMyCoachCard,
+    getPublicProfile,
     loadAbilities,
     getMyAbility,
     saveMyAbility,
     saveMyTwoK,
     isAdmin,
+    isShopAdmin,
+    isCoachAdmin,
+    isOpsAdmin,
+    isViewer,
     getAllSignups,
     getMyName,
     setMyName,
@@ -786,6 +1115,13 @@ module.exports = {
     checkinPm5Today,
     savePm5Log,
     getMyLogs,
+    getMyPoints,
+    getShopItems,
+    getMyRedemptions,
+    redeemShopItem,
+    grantCheckinPoints,
+    grantPm5Points,
+    getTeamToday,
     todayStr,
     clearSessionCache,
     createCheckinCode,

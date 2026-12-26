@@ -160,6 +160,10 @@ Page({
         // 个性化训练方案
         trainingPlan: null,
         planEditOpen: false,
+        // 今日团队动态
+        teamBoard: { rows: [], rowers: 0, headText: '', totalText: '' },
+        // 卡片折叠状态：全部默认折叠，点标题展开（连接引导与实时数据不参与折叠）
+        collapsed: { checkin: true, plan: true, team: true, logs: true, connlog: true },
         // 2K 成绩时间输入器（分 / 秒 / 0.1 秒三列滚轮）
         planMinutes: PICK_MINUTES,
         planSeconds: PICK_SECONDS,
@@ -209,6 +213,27 @@ Page({
     onHide() {
         // 标签页切换不主动断开蓝牙，只恢复屏幕常亮设置
         wx.setKeepScreenOn({ keepScreenOn: false, fail: () => {} });
+    },
+
+    onShareAppMessage() {
+        return {
+            title: i18n.t('sharePm5Title'),
+            desc: i18n.t('sharePm5Desc'),
+            path: '/pages/pm5/pm5',
+        };
+    },
+
+    onShareTimeline() {
+        return { title: i18n.t('sharePm5Title'), query: '' };
+    },
+
+    // 卡片折叠/展开（点标题切换）
+    toggleCard(e) {
+        const key = e.currentTarget.dataset.card;
+        if (!key || !Object.prototype.hasOwnProperty.call(this.data.collapsed, key)) return;
+        const next = {};
+        next['collapsed.' + key] = !this.data.collapsed[key];
+        this.setData(next);
     },
 
     onUnload() {
@@ -304,15 +329,17 @@ Page({
                 recentLogs: [],
                 logCountText: '',
                 trainingPlan: plan.buildPlan([], null, t, lang),
+                teamBoard: { rows: [], rowers: 0, headText: '', totalText: '' },
             });
             return;
         }
-        const [catRes, signupsRes, identRes, abilityRes, logsRes] = await Promise.all([
+        const [catRes, signupsRes, identRes, abilityRes, logsRes, teamRes] = await Promise.all([
             store.loadCatalog(),
             store.getAllSignups(),
             store.getMyIdentity(),
             store.getMyAbility(),
             store.getMyLogs(10),
+            store.getTeamToday(),
         ]);
         if (seq !== this._refreshSeq) return;
         const identity = identRes && identRes.data ? identRes.data : { bound: false, name: '', memberId: '' };
@@ -353,7 +380,36 @@ Page({
             recentLogs: logs.map(this._mapLog),
             logCountText: logs.length > 0 ? i18n.fmt('pm5LogCountFmt', logs.length) : '',
             trainingPlan: plan.buildPlan(logs, manualPace, t, lang),
+            teamBoard: this._buildTeamBoard(teamRes && !teamRes.error ? teamRes.data : null, identity),
         });
+    },
+
+    // 今日团队动态：按距离排序的条形图（条长 = 本人距离 / 团队最大距离）
+    _buildTeamBoard(board, identity) {
+        const t = i18n.dict();
+        const myMemberId = identity && identity.memberId ? identity.memberId : '';
+        const rows = board && Array.isArray(board.rows) ? board.rows : [];
+        const maxDist = rows.reduce(function (m, r) { return Math.max(m, Number(r.dist) || 0); }, 0);
+        const view = rows.slice(0, 8).map(function (r) {
+            const isSelf = myMemberId && r.who === myMemberId;
+            const dist = Number(r.dist) || 0;
+            return {
+                who: r.who,
+                nameLabel: isSelf ? t.dayBoardSelf : (r.name || '?'),
+                isSelf: isSelf,
+                distText: i18n.fmt('dayBoardDistFmt', dist),
+                barPct: maxDist > 0 ? Math.max(4, Math.round(dist / maxDist * 100)) : 4,
+            };
+        });
+        const rowers = board ? Number(board.rowers) || 0 : 0;
+        const totalDist = board ? Number(board.total_dist) || 0 : 0;
+        const totalDur = board ? Number(board.total_dur) || 0 : 0;
+        return {
+            rows: view,
+            rowers: rowers,
+            headText: rowers > 0 ? i18n.fmt('dayBoardColsFmt', rowers, board.logged || rowers) : '',
+            totalText: rowers > 0 ? i18n.fmt('dayBoardTotalFmt', i18n.fmt('dayBoardDistFmt', totalDist), rowing.formatDuration(totalDur)) : '',
+        };
     },
 
     _mapLog(row) {
@@ -735,6 +791,11 @@ Page({
             this._log(text);
             return;
         }
+        // 签到成功（含补报名后签到）触发积分发放（服务端幂等；带训场次 x1.5 由服务端判定）
+        const granted = rows.filter(function (r) { return r.action === 'checked_in' || r.action === 'booked_in'; });
+        granted.forEach(function (r) {
+            store.grantCheckinPoints(r.sessionId).catch(function () {});
+        });
         const lang = i18n.getLang();
         const pickTitle = function (r) {
             return lang === 'en' ? (r.titleEn || r.title) : (r.title || r.titleEn);
@@ -857,6 +918,13 @@ Page({
         this.setData({ planEditOpen: false });
     },
 
+    // 全局下探：点击团队看板人名打开公开个人主页（who 即 member_id）
+    goProfile(event) {
+        const id = event.currentTarget.dataset.pid;
+        if (!id) return;
+        wx.navigateTo({ url: '/pages/profile/profile?id=' + id });
+    },
+
     noop() {},
 
     // 记录滚轮位置并刷新预览（标准 2K 成绩 + 对应配速）
@@ -951,6 +1019,8 @@ Page({
         this.setData({ saving: false, saved: true, canSave: false, abilityDeltaText: deltaText });
         this._log(i18n.t('pm5SavedToast'));
         wx.showToast({ icon: 'success', title: i18n.t('pm5SavedToast') });
+        // 训练日志保存后触发 PM5 积分发放（每天首条有效训练 +8，服务端幂等）
+        store.grantPm5Points().catch(function () {});
     },
 
     // ---------- 8. 断开连接 ----------

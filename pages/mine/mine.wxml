@@ -22,7 +22,7 @@
     </view>
 
     <block wx:else>
-        <view class="profile">
+        <view class="profile" data-pid="{{profile.memberId || mine.myName}}" bindtap="goProfile">
             <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
             <view class="avatar-crown-wrap">
                 <image class="profile-avatar profile-avatar-img" wx:if="{{profile.avatar}}" src="{{profile.avatar}}" mode="aspectFill" />
@@ -35,7 +35,7 @@
                 <text class="profile-sub" wx:if="{{mine.myName}}">{{profile.memberId ? profile.memberId + ' · ' : ''}}{{t.boundSub}}</text>
                 <text class="profile-sub" wx:else>{{t.unboundSub}}</text>
             </view>
-            <view class="profile-switch" wx:if="{{!mine.myName}}" bindtap="openPicker">{{t.wxAuthBtn}}</view>
+            <view class="profile-switch" wx:if="{{!mine.myName}}" catchtap="openPicker">{{t.wxAuthBtn}}</view>
             <view class="profile-lock" wx:else>🔒 {{t.verifiedBadge}}</view>
         </view>
 
@@ -69,6 +69,24 @@
             <view class="stat" bindtap="goIndex">
                 <text class="stat-num">{{mine.totalCount - mine.activeCount}}</text>
                 <text class="stat-label">{{t.past}}</text>
+            </view>
+        </view>
+
+        <!-- 我的展示：本人可编辑的个人简介与标签（姓名/编号由认证绑定决定，不可自改） -->
+        <view class="info-card showcase-card">
+            <view class="info-head">
+                <text class="info-title">{{t.myShowcaseH}}</text>
+                <text class="info-edit" bindtap="openShowcaseEdit">{{t.myShowcaseEdit}}</text>
+            </view>
+            <text class="showcase-bio" wx:if="{{profile.bio}}">{{profile.bio}}</text>
+            <text class="showcase-empty" wx:else>{{t.myShowcaseEmpty}}</text>
+            <view class="showcase-tags" wx:if="{{showcaseTags.length > 0}}">
+                <text class="showcase-tag" wx:for="{{showcaseTags}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="showcase-coach" wx:if="{{myCoachCard}}" bindtap="goCoachEdit">
+                <text class="showcase-coach-icon">👑</text>
+                <text class="showcase-coach-text">{{t.myCoachCardBtn}}</text>
+                <text class="showcase-coach-arrow">›</text>
             </view>
         </view>
 
@@ -323,6 +341,33 @@
                 </scroll-view>
                 <view class="sheet-foot">
                     <button class="primary-btn save-btn" bindtap="saveProfile">{{t.save}}</button>
+                </view>
+            </view>
+        </view>
+
+        <!-- 我的展示编辑弹层：个人简介 + 标签 -->
+        <view class="mask" wx:if="{{showcaseOpen}}" bindtap="closeShowcaseEdit">
+            <view class="sheet" catchtap="noop">
+                <view class="sheet-head">
+                    <view class="sheet-titles">
+                        <text class="sheet-title">{{t.myShowcaseH}}</text>
+                        <text class="sheet-sub">{{t.myShowcaseHint}}</text>
+                    </view>
+                    <text class="sheet-close" bindtap="closeShowcaseEdit">{{t.close}}</text>
+                </view>
+                <scroll-view class="sheet-body" scroll-y enhanced show-scrollbar="{{false}}">
+                    <view class="field">
+                        <text class="field-label">{{t.myShowcaseBio}}</text>
+                        <textarea class="field-textarea" maxlength="300" value="{{showcaseForm.bio}}" data-field="bio" bindinput="onShowcaseField" placeholder="{{t.myShowcaseBioPh}}" />
+                    </view>
+                    <view class="field">
+                        <text class="field-label">{{t.myShowcaseTags}}</text>
+                        <input class="field-input" maxlength="160" value="{{showcaseForm.tagsText}}" data-field="tagsText" bindinput="onShowcaseField" placeholder="{{t.myShowcaseTagsPh}}" />
+                    </view>
+                    <text class="field-hint">{{t.myShowcaseNote}}</text>
+                </scroll-view>
+                <view class="sheet-foot">
+                    <button class="primary-btn save-btn" bindtap="saveShowcase">{{t.save}}</button>
                 </view>
             </view>
         </view>

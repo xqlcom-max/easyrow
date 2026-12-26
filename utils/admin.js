@@ -1,7 +1,13 @@
-// 后台管理数据操作：仅管理员可用。写权限由数据库 is_admin() RLS 策略保证。
-// 鉴权失败或越权时，云数据库返回 error，页面直接展示。
+// 后台管理数据操作：多角色权限（v4.21.9）。
+//   超级管理员（admin_members）：全部后台功能 + 唯一授权/回收权；向下兼容各角色能力，矩阵中名字不重复出现。
+//   教练（coach_members，v4.21.9 由「教练管理员」更名）：发布训练场次、水训/陆训核销。
+//   运营管理员（ops_managers，v4.21.9 新增）：教练、会员名册管理。
+//   商城管理员（shop_managers）：仅商城页签——商品维护 + 积分页扫码核销。
+//   数据观察员（viewer_members）：只读查看与数据导出。
+// 角色可兼任：判定函数独立短路（is_xxx 各自含 is_admin 兜底），页签/授权按并集聚合。
+// 写权限由数据库 RLS / SECURITY DEFINER RPC 保证（is_admin / is_coach_admin / is_ops_admin / is_shop_admin / is_viewer）。
 const { cloud } = require('./cloud');
-const { isAdmin } = require('./store');
+const { isAdmin, isShopAdmin, isCoachAdmin, isOpsAdmin, isViewer } = require('./store');
 const ability = require('./ability');
 const rowing = require('./rowing');
 
@@ -11,13 +17,41 @@ function fail(error) {
 
 async function guard() {
     const ok = await isAdmin();
-    if (!ok) return { data: null, error: { code: 'FORBIDDEN', message: '仅管理员可操作' } };
+    if (!ok) return { data: null, error: { code: 'FORBIDDEN', message: '仅超级管理员可操作' } };
+    return { data: true, error: null };
+}
+
+// 教练守卫：超级管理员或教练（发布/编辑训练场次）
+async function guardCoach() {
+    const ok = await isAdmin() || await isCoachAdmin();
+    if (!ok) return { data: null, error: { code: 'FORBIDDEN', message: '仅教练或超级管理员可操作' } };
+    return { data: true, error: null };
+}
+
+// 运营管理员守卫：超级管理员或运营管理员（教练、会员名册管理）
+async function guardOps() {
+    const ok = await isOpsAdmin();
+    if (!ok) return { data: null, error: { code: 'FORBIDDEN', message: '仅运营管理员可操作' } };
+    return { data: true, error: null };
+}
+
+// 导出守卫：超级管理员、数据观察员（v4.21.8：教练管理员不再有数据权限）
+async function guardViewer() {
+    const ok = await isAdmin() || await isViewer();
+    if (!ok) return { data: null, error: { code: 'FORBIDDEN', message: '无数据导出权限' } };
+    return { data: true, error: null };
+}
+
+// 商城管理员守卫：超级管理员或商城管理员均可
+async function guardShop() {
+    const ok = await isShopAdmin();
+    if (!ok) return { data: null, error: { code: 'FORBIDDEN', message: '仅商城管理员可操作' } };
     return { data: true, error: null };
 }
 
 // CSV 导出：把报名明细导出为可在 Excel 打开的 CSV 文本。
 async function exportBookingsCSV() {
-    const g = await guard();
+    const g = await guardViewer();
     if (g.error) return g;
     try {
         const [bRes, wRes, sRes, mRes] = await Promise.all([
@@ -103,7 +137,7 @@ function sortTrainingRows(rows) {
 }
 
 async function exportTrainingCSV() {
-    const g = await guard();
+    const g = await guardViewer();
     if (g.error) return g;
     try {
         const [lRes, mRes] = await Promise.all([
@@ -240,7 +274,12 @@ async function sessionSummary() {
                 archived: !!s.archived,
                 isPast: isPastSession(s),
                 dateFull: String(s.session_date || '').slice(0, 10),
-                type: s.session_type === 'water' ? 'water' : (s.session_type === 'strength' ? 'strength' : 'land'),
+                type: s.session_type === 'water' ? 'water'
+                    : (s.session_type === 'strength' ? 'strength'
+                        : (s.session_type === 'other' ? 'other' : 'land')),
+                // 「其他」类型的手动输入名称，后台列表直接显示
+                typeLabel: s.session_type_label || '',
+                typeLabelEn: s.session_type_label_en || '',
                 boatType: s.boat_type || '',
                 boatCount: Number(s.boat_count) || 1,
                 boats: Array.isArray(s.boats) ? s.boats : [],
@@ -252,8 +291,9 @@ async function sessionSummary() {
     }
 }
 
-// 通用 CRUD
-function tableOps(table) {
+// 通用 CRUD（writeGuard 可放宽新增/编辑权限；删除始终仅超级管理员）
+function tableOps(table, opts) {
+    const writeGuard = (opts && opts.writeGuard) || guard;
     return {
         async list() {
             try {
@@ -264,7 +304,7 @@ function tableOps(table) {
             } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '读取失败' } }; }
         },
         async create(payload) {
-            const g = await guard();
+            const g = await writeGuard();
             if (g.error) return g;
             try {
                 const res = await cloud.database.from(table).insert(payload).select();
@@ -273,7 +313,7 @@ function tableOps(table) {
             } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '新增失败' } }; }
         },
         async update(id, patch) {
-            const g = await guard();
+            const g = await writeGuard();
             if (g.error) return g;
             try {
                 const res = await cloud.database.from(table).update(patch).eq('id', id).select();
@@ -299,26 +339,46 @@ function tableOps(table) {
 const admins = {
     async list() {
         try {
-            const [aRes, mRes] = await Promise.all([
+            const [aRes, mRes, smRes, cmRes, omRes, vmRes] = await Promise.all([
                 cloud.database.from('admin_members').select('member_id'),
                 cloud.database.from('members').select('id,name').order('sort_order', { ascending: true }),
+                cloud.database.from('shop_managers').select('member_id,granted_at'),
+                cloud.database.from('coach_members').select('member_id,granted_at'),
+                cloud.database.from('ops_managers').select('member_id,granted_at'),
+                cloud.database.from('viewer_members').select('member_id,granted_at'),
             ]);
             if (aRes.error) return fail(aRes.error);
             const nameMap = {};
             (mRes.data || []).forEach(function (m) { nameMap[m.id] = m.name; });
+            const toRows = function (list) {
+                return (list || []).map(function (x) { return { member_id: x.member_id, name: nameMap[x.member_id] || x.member_id }; });
+            };
             const ids = (aRes.data || []).map(function (a) { return a.member_id; });
+            const shopIds = (smRes.data || []).map(function (s) { return s.member_id; });
+            const coachIds = (cmRes && !cmRes.error && cmRes.data ? cmRes.data : []).map(function (c) { return c.member_id; });
+            const opsIds = (omRes && !omRes.error && omRes.data ? omRes.data : []).map(function (o) { return o.member_id; });
+            const viewerIds = (vmRes && !vmRes.error && vmRes.data ? vmRes.data : []).map(function (v) { return v.member_id; });
             return {
                 data: {
                     ids: ids,
-                    rows: ids.map(function (id) { return { member_id: id, name: nameMap[id] || id }; }),
+                    rows: toRows(aRes.data),
                     candidates: (mRes.data || []).filter(function (m) { return ids.indexOf(m.id) < 0; }),
+                    // 商城管理员（商品维护 + 积分页扫码核销）
+                    shopManagers: toRows(smRes.data),
+                    // 教练（发布训练场次 + 水训/陆训核销；v4.21.9 由「教练管理员」更名）
+                    coachManagers: toRows(cmRes && !cmRes.error ? cmRes.data : []),
+                    // 运营管理员（教练、会员名册管理；v4.21.9 新增）
+                    opsManagers: toRows(omRes && !omRes.error ? omRes.data : []),
+                    // 数据观察员（只读统计与导出）
+                    viewerMembers: toRows(vmRes && !vmRes.error ? vmRes.data : []),
+                    allAssigned: ids.concat(shopIds, coachIds, opsIds, viewerIds),
                 },
                 error: null,
             };
         } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '读取失败' } }; }
     },
-    // 管理员授权统一走服务端 set_admin_by_member：按 member_id 找到已绑定的微信 uid，
-    // 写入 admin_owners 白名单（is_admin 只认这张表）。未绑定的会员无法授权，防止 uid 缺失。
+    // 超级管理员授权统一走服务端 set_admin_by_member：允许先挂 member_id 授权，
+    // 会员绑定微信时 bind_member 自动同步 admin_owners（is_admin 只认这张表）。
     async add(memberId) {
         const g = await guard();
         if (g.error) return g;
@@ -341,12 +401,167 @@ const admins = {
             if (res.error) {
                 const msg = String(res.error.message || '');
                 if (msg.indexOf('NOT_ADMIN') >= 0) return { data: null, error: { code: 'NOT_ADMIN', message: '只有管理员可以操作' } };
+                if (msg.indexOf('LAST_ADMIN') >= 0) return { data: null, error: { code: 'LAST_ADMIN', message: '系统至少保留一位超级管理员' } };
+                if (msg.indexOf('MEMBER_NOT_FOUND') >= 0) return { data: null, error: { code: 'MEMBER_NOT_FOUND', message: '会员不存在' } };
                 return fail(res.error);
             }
             return { data: true, error: null };
         } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '移除失败' } }; }
     },
+    // 商城管理员授权（云端 set_shop_manager：仅超级管理员可调；未绑定微信的会员授权后绑定即生效）
+    async addShop(memberId) {
+        const g = await guard();
+        if (g.error) return g;
+        try {
+            const res = await cloud.database.rpc('set_shop_manager', { p_member_id: memberId, p_grant: true });
+            if (res.error) {
+                const msg = String(res.error.message || '');
+                if (msg.indexOf('MEMBER_NOT_FOUND') >= 0) return { data: null, error: { code: 'MEMBER_NOT_FOUND', message: '会员不存在' } };
+                if (msg.indexOf('NOT_ADMIN') >= 0) return { data: null, error: { code: 'NOT_ADMIN', message: '只有管理员可以授权' } };
+                return fail(res.error);
+            }
+            return { data: true, error: null };
+        } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '添加失败' } }; }
+    },
+    async removeShop(memberId) {
+        const g = await guard();
+        if (g.error) return g;
+        try {
+            const res = await cloud.database.rpc('set_shop_manager', { p_member_id: memberId, p_grant: false });
+            if (res.error) {
+                const msg = String(res.error.message || '');
+                if (msg.indexOf('NOT_ADMIN') >= 0) return { data: null, error: { code: 'NOT_ADMIN', message: '只有管理员可以操作' } };
+                if (msg.indexOf('LAST_ADMIN') >= 0) return { data: null, error: { code: 'LAST_ADMIN', message: '系统至少保留一位超级管理员' } };
+                if (msg.indexOf('MEMBER_NOT_FOUND') >= 0) return { data: null, error: { code: 'MEMBER_NOT_FOUND', message: '会员不存在' } };
+                return fail(res.error);
+            }
+            return { data: true, error: null };
+        } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '移除失败' } }; }
+    },
+    // 角色统一授权入口：仅超级管理员可调；允许先授权未绑定微信的会员，绑定后自动生效。
+    // 角色可兼任：同一个人可同时出现在多张角色表里。
+    async setRole(memberId, role, grant) {
+        const g = await guard();
+        if (g.error) return g;
+        const rpc = role === 'coach' ? 'set_coach_manager'
+            : role === 'ops' ? 'set_ops_manager'
+            : role === 'viewer' ? 'set_viewer_manager'
+            : 'set_shop_manager';
+        try {
+            const res = await cloud.database.rpc(rpc, { p_member_id: memberId, p_grant: grant });
+            if (res.error) {
+                const msg = String(res.error.message || '');
+                if (msg.indexOf('MEMBER_NOT_FOUND') >= 0) return { data: null, error: { code: 'MEMBER_NOT_FOUND', message: '会员不存在' } };
+                if (msg.indexOf('NOT_ADMIN') >= 0) return { data: null, error: { code: 'NOT_ADMIN', message: '只有超级管理员可以授权' } };
+                return fail(res.error);
+            }
+            return { data: true, error: null };
+        } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: grant ? '添加失败' : '移除失败' } }; }
+    },
+    async addCoach(memberId) { return admins.setRole(memberId, 'coach', true); },
+    async removeCoach(memberId) { return admins.setRole(memberId, 'coach', false); },
+    async addOps(memberId) { return admins.setRole(memberId, 'ops', true); },
+    async removeOps(memberId) { return admins.setRole(memberId, 'ops', false); },
+    async addViewer(memberId) { return admins.setRole(memberId, 'viewer', true); },
+    async removeViewer(memberId) { return admins.setRole(memberId, 'viewer', false); },
 };
+
+// ---------- 积分商城管理（商城管理员页签：商品维护 + 兑换码核销） ----------
+const shop = {
+    // 商品全量列表（含已下架；云端 RLS 对 authenticated 只放行 active=true 的行，
+    // 走服务端视角由 RPC 兜底——此处直接查表，下架商品若无权限返回则仅显示上架项）
+    async list() {
+        const g = await guardShop();
+        if (g.error) return g;
+        try {
+            const res = await cloud.database
+                .from('shop_items')
+                .select('id,title,title_en,description,description_en,cost,stock,active,sort_order,image')
+                .order('sort_order', { ascending: true });
+            if (res.error) return fail(res.error);
+            const rows = (res.data || []).map(function (r) {
+                return {
+                    id: r.id,
+                    title: r.title || '',
+                    titleEn: r.title_en || '',
+                    desc: r.description || '',
+                    descEn: r.description_en || '',
+                    cost: Number(r.cost) || 0,
+                    stock: (r.stock === null || r.stock === undefined) ? -1 : Number(r.stock),
+                    active: !!r.active,
+                    sort: Number(r.sort_order) || 0,
+                    image: r.image || '',
+                    soldOut: Number(r.stock) === 0,
+                };
+            });
+            return { data: rows, error: null };
+        } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '读取失败' } }; }
+    },
+    // 新增/更新商品：统一走服务端 save_shop_item RPC（10 参，p_image 可选，传 null 保留旧图）。
+    // 新增时 id 必填：服务端拒绝空 id，这里自动生成 si+序号。
+    async saveItem(payload) {
+        const g = await guardShop();
+        if (g.error) return g;
+        try {
+            let itemId = String(payload.id || '').trim();
+            if (!itemId) itemId = await nextShopItemId();
+            const res = await cloud.database.rpc('save_shop_item', {
+                p_id: itemId,
+                p_title: payload.title || '',
+                p_title_en: payload.titleEn || payload.title_en || '',
+                p_description: payload.desc || payload.description || '',
+                p_description_en: payload.descEn || payload.description_en || '',
+                p_cost: Math.max(1, Math.round(Number(payload.cost) || 0)),
+                p_stock: (payload.stock === null || payload.stock === undefined || String(payload.stock).trim() === '') ? null : Math.round(Number(payload.stock)),
+                p_active: payload.active !== false,
+                p_sort_order: Math.round(Number(payload.sort) || 0),
+                p_image: payload.image || null,
+            });
+            if (res.error) {
+                const msg = String(res.error.message || '');
+                if (msg.indexOf('NOT_SHOP_ADMIN') >= 0 || msg.indexOf('NOT_ADMIN') >= 0 || msg.indexOf('FORBIDDEN') >= 0) return { data: null, error: { code: 'FORBIDDEN', message: '仅商城管理员可操作' } };
+                if (msg.indexOf('BAD_COST') >= 0) return { data: null, error: { code: 'BAD_COST', message: '兑换积分需大于 0' } };
+                return fail(res.error);
+            }
+            return { data: (res.data && typeof res.data === 'object' ? res.data : { ok: true, id: itemId }), error: null };
+        } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '保存失败' } }; }
+    },
+    // 核销兑换码（服务端 verify_redemption；重复核销返回 status=already，不报错）
+    async verifyCode(code) {
+        const g = await guardShop();
+        if (g.error) return g;
+        const clean = String(code || '').trim();
+        if (!clean) return { data: null, error: { code: 'INVALID_CODE', message: '请输入兑换码' } };
+        try {
+            const res = await cloud.database.rpc('verify_redemption', { p_code: clean });
+            if (res.error) {
+                const msg = String(res.error.message || '');
+                if (msg.indexOf('CODE_NOT_FOUND') >= 0) return { data: null, error: { code: 'CODE_NOT_FOUND', message: '兑换码不存在' } };
+                if (msg.indexOf('NOT_SHOP_ADMIN') >= 0 || msg.indexOf('NOT_ADMIN') >= 0 || msg.indexOf('FORBIDDEN') >= 0) return { data: null, error: { code: 'FORBIDDEN', message: '仅商城管理员可操作' } };
+                return fail(res.error);
+            }
+            return { data: (res.data && typeof res.data === 'object') ? res.data : { status: 'verified' }, error: null };
+        } catch (e) { return { data: null, error: { code: 'CLIENT_EXCEPTION', message: '核销失败' } }; }
+    },
+};
+
+// 商城商品新编号：现有 si 前缀最大数字 + 1（si101, si102…）
+async function nextShopItemId() {
+    try {
+        const res = await cloud.database.from('shop_items').select('id');
+        let max = 100;
+        (res.data || []).forEach(function (r) {
+            const id = String((r && r.id) || '');
+            if (id.slice(0, 2).toLowerCase() !== 'si') return;
+            const n = Number(id.slice(2));
+            if (!isNaN(n) && Math.floor(n) === n && n > max) max = n;
+        });
+        return 'si' + (max + 1);
+    } catch (e) {
+        // 查询失败兜底：时间戳后 6 位，撞号概率可忽略
+        return 'si' + String(Date.now()).slice(-6);
+    }
+}
 
 // 场次按时间排序：重算 sort_order（1..n），顺序 = 日期升序 → 开始时间升序 → id。
 function slotStartMinutes(slot) {
@@ -389,7 +604,8 @@ async function demandList() {
     return { data: (sum.data || []).filter(function (r) { return r.suggestAdd; }), error: null };
 }
 
-const sessionsOps = tableOps('sessions');
+// 场次：教练或超级管理员可新增/编辑（水训、陆训），删除仍限超级管理员
+const sessionsOps = tableOps('sessions', { writeGuard: guardCoach });
 sessionsOps.resequence = resequenceSessions;
 
 // ---------- 能力画像（后台可按会员维护） ----------
@@ -469,15 +685,20 @@ const lineup = {
 
 module.exports = {
     isAdmin,
+    isShopAdmin,
+    isCoachAdmin,
+    isOpsAdmin,
+    isViewer,
     exportBookingsCSV,
     exportTrainingCSV,
     sessionSummary,
     demandList,
     resequenceSessions,
     admins,
+    shop,
     abilities,
     lineup,
     sessions: sessionsOps,
-    coaches: tableOps('coaches'),
-    members: tableOps('members'),
+    coaches: tableOps('coaches', { writeGuard: guardOps }),
+    members: tableOps('members', { writeGuard: guardOps }),
 };

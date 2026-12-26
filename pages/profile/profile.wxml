@@ -1,0 +1,95 @@
+<view class="page">
+    <view class="state-card" wx:if="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">{{t.loadingProfile}}</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'notfound'}}">
+        <view class="state-icon">?</view>
+        <text class="state-title">{{t.profileNotFound}}</text>
+        <text class="state-desc">{{t.profileNotFoundDesc}}</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'error'}}">
+        <view class="state-icon state-icon-error">!</view>
+        <text class="state-title">{{t.loadFailed}}</text>
+        <text class="state-desc">{{t.readError}}</text>
+        <text class="error-detail" wx:if="{{errorDetail}}">{{errorDetail}}</text>
+        <button class="ghost-button" bindtap="handleRetry">{{t.retry}}</button>
+    </view>
+
+    <block wx:else>
+        <!-- 顶部身份卡：头像 + 姓名 + 教练头衔 -->
+        <view class="hero">
+            <view class="hero-deco hero-deco-a"></view>
+            <view class="hero-deco hero-deco-b"></view>
+            <view class="lang-toggle" bindtap="toggleLang">{{t.langLabel}}</view>
+            <view class="avatar-crown-wrap avatar-halo">
+                <image class="pf-avatar pf-avatar-img" wx:if="{{person.avatar}}" src="{{person.avatar}}" mode="aspectFill" />
+                <view class="pf-avatar tone-{{person.tone}}" wx:else>{{person.initials}}</view>
+                <text class="crown" wx:if="{{person.isCoach}}">👑</text>
+            </view>
+            <text class="pf-name">{{person.name}}</text>
+            <view class="pf-role-row">
+                <text class="pf-role" wx:if="{{person.isCoach && person.coachRole}}">{{person.coachRole}}</text>
+                <text class="pf-role pf-role-muted" wx:elif="{{person.isCoach}}">{{t.coachCertified}}</text>
+                <text class="pf-role pf-role-muted" wx:else>{{t.profileMember}}</text>
+                <text class="pf-id">{{person.memberId}}</text>
+            </view>
+            <view class="pf-stats">
+                <view class="pf-stat" wx:if="{{person.isCoach}}">
+                    <text class="pf-stat-n">{{coachCount}}</text>
+                    <text class="pf-stat-l">{{t.profileCoached}}</text>
+                </view>
+                <view class="pf-stat" wx:if="{{person.isCoach}}">
+                    <view class="pf-stat-line"></view>
+                </view>
+                <view class="pf-stat">
+                    <text class="pf-stat-n">{{joinCount}}</text>
+                    <text class="pf-stat-l">{{t.profileJoined}}</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 简介 + 标签（教练卡简介优先，本人可编辑的公开展示） -->
+        <view class="card" wx:if="{{person.bio || person.tags.length > 0}}">
+            <view class="bio-wrap" wx:if="{{person.bio}}">
+                <text class="pf-bio">{{person.bio}}</text>
+            </view>
+            <view class="tag-row" wx:if="{{person.tags.length > 0}}">
+                <text class="tag" wx:for="{{person.tags}}" wx:key="*this">{{item}}</text>
+            </view>
+        </view>
+
+        <!-- 场次记录：带训徽标 + 参与列表 -->
+        <view class="section-head">
+            <text class="section-title">{{t.profileSessionsH}}</text>
+            <text class="section-sub">{{sessionTotal}}</text>
+        </view>
+
+        <view class="empty-card" wx:if="{{sessions.length === 0}}">
+            <view class="state-icon">○</view>
+            <text class="empty-title">{{t.profileSessionsEmpty}}</text>
+        </view>
+
+        <view class="pf-session" wx:for="{{sessions}}" wx:key="id" data-id="{{item.id}}" bindtap="goSession">
+            <view class="pfs-date">
+                <text class="pfs-day">{{item.dateLabel}}</text>
+                <text class="pfs-week">{{lang === 'en' ? (item.weekdayEn || item.weekday) : item.weekday}}</text>
+            </view>
+            <view class="pfs-body">
+                <view class="pfs-top">
+                    <text class="pfs-title">{{item.displayTitle}}</text>
+                    <text class="pfs-coach-badge" wx:if="{{item.role === 'coach'}}">👑 {{t.profileCoachBadge}}</text>
+                </view>
+                <view class="pfs-meta">
+                    <text class="pfs-time">{{item.time}}</text>
+                    <text class="type-chip {{item.typeBadgeClass}}">{{item.typeBadge}}</text>
+                    <text class="pfs-status pfs-{{item.status}}">{{item.statusShort}}</text>
+                </view>
+            </view>
+        </view>
+
+        <text class="pf-more" wx:if="{{sessionTotal > sessions.length}}">{{t.profileMoreFmt}}</text>
+    </block>
+</view>

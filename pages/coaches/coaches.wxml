@@ -4,15 +4,22 @@
         <text class="intro-eyebrow">{{t.coachingTeam}}</text>
         <text class="intro-title">{{t.coachesTitle}}</text>
         <text class="intro-sub">{{t.coachesSub}}</text>
+        <view class="intro-stats">
+            <view class="intro-stat">
+                <text class="intro-stat-n">{{coaches.length}}</text>
+                <text class="intro-stat-l">{{t.coachStatCoaches}}</text>
+            </view>
+            <view class="intro-stat-line"></view>
+            <view class="intro-stat">
+                <text class="intro-stat-n">{{sessionTotal}}</text>
+                <text class="intro-stat-l">{{t.coachStatSessions}}</text>
+            </view>
+        </view>
     </view>
 
     <view class="state-card" wx:if="{{viewState === 'checking'}}">
         <view class="spinner"></view>
         <text class="state-title">{{t.checking}}</text>
-    </view>
-
-    <view class="state-card state-card-login" wx:elif="{{viewState === 'signed-out'}}">
-        <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
     </view>
 
     <view class="state-card" wx:elif="{{viewState === 'loading'}}">
@@ -36,72 +43,40 @@
     </view>
 
     <block wx:else>
-        <view class="coach-card" wx:for="{{coaches}}" wx:key="id">
-            <view class="coach-top">
-                <view class="avatar-crown-wrap">
-                    <view class="coach-avatar tone-{{item.tone}}">{{item.initials}}</view>
-                    <text class="crown" wx:if="{{item.isCoach}}">👑</text>
+        <!-- 双排卡片网格：不分组，点击卡片下探个人主页 -->
+        <view class="coach-grid">
+            <view
+                class="coach-card {{item.featured ? 'coach-card-featured' : ''}}"
+                wx:for="{{coaches}}"
+                wx:key="id"
+                data-pid="{{item.profileId}}"
+                bindtap="goProfile"
+            >
+                <view class="card-accent accent-{{item.tone}}"></view>
+                <view class="coach-top">
+                    <view class="avatar-crown-wrap avatar-halo">
+                        <view class="coach-avatar tone-{{item.tone}}">{{item.initials}}</view>
+                        <text class="crown" wx:if="{{item.isCoach}}">👑</text>
+                    </view>
                 </view>
-                <view class="coach-id">
-                    <view class="coach-name-row">
-                        <text class="coach-name">{{item.displayName}}</text>
-                        <text class="coach-cert" wx:if="{{item.isCoach}}">{{t.coachCertified}}</text>
-                    </view>
-                    <text class="coach-role">{{item.displayRoleLabel}}</text>
+                <view class="coach-name-row">
+                    <text class="coach-name">{{item.displayName}}</text>
                 </view>
-            </view>
-
-            <view class="placeholder-badge" wx:if="{{item.placeholder}}">
-                <text>{{t.placeholderBadge}}</text>
-            </view>
-
-            <view class="tag-row" wx:if="{{item.tags.length > 0}}">
-                <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
-            </view>
-
-            <text class="coach-bio">{{item.bio}}</text>
-
-            <view class="coach-sessions" wx:if="{{item.totalCount > 0}}">
-                <view class="cs-head" data-idx="{{index}}" bindtap="toggleSessions">
-                    <view class="cs-head-left">
-                        <text class="cs-title">{{t.coachSessions}}</text>
-                        <text class="fold-arrow {{item.open ? '' : 'fold-arrow-closed'}}">▾</text>
-                    </view>
-                    <text class="cs-count">{{item.totalCount}}</text>
+                <text class="coach-role" wx:if="{{item.displayRoleLabel}}">{{item.displayRoleLabel}}</text>
+                <text class="coach-role coach-role-muted" wx:else>{{t.coachRoleEmpty}}</text>
+                <view class="tag-row" wx:if="{{item.cardTags.length > 0}}">
+                    <text class="tag" wx:for="{{item.cardTags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+                    <text class="tag tag-more" wx:if="{{item.moreTags > 0}}">+{{item.moreTags}}</text>
                 </view>
-                <block wx:if="{{item.open}}">
-                    <view
-                        class="cs-item"
-                        wx:for="{{item.sessions}}"
-                        wx:for-item="ss"
-                        wx:key="id"
-                        data-id="{{ss.id}}"
-                        bindtap="goSession"
-                    >
-                        <text class="cs-date">{{ss.label}}</text>
-                        <text class="cs-name">{{ss.title}}</text>
-                        <text class="cs-status cs-{{ss.status}}">{{ss.statusShort}}</text>
-                    </view>
-
-                    <view class="cs-rest-toggle" wx:if="{{item.restCount > 0}}" data-idx="{{index}}" bindtap="toggleRest">
-                        <text class="cs-rest-label">{{item.restLabel}}</text>
-                        <text class="cs-rest-act">{{item.restOpen ? t.foldHide : t.foldShow}}</text>
-                    </view>
-                    <block wx:if="{{item.restOpen}}">
-                        <view
-                            class="cs-item cs-item-rest"
-                            wx:for="{{item.restSessions}}"
-                            wx:for-item="ss"
-                            wx:key="id"
-                            data-id="{{ss.id}}"
-                            bindtap="goSession"
-                        >
-                            <text class="cs-date">{{ss.label}}</text>
-                            <text class="cs-name">{{ss.title}}</text>
-                            <text class="cs-status cs-{{ss.status}}">{{ss.statusShort}}</text>
-                        </view>
-                    </block>
-                </block>
+                <view class="bio-wrap" wx:if="{{item.cardBio}}">
+                    <text class="coach-bio">{{item.cardBio}}</text>
+                </view>
+                <view class="coach-foot">
+                    <text class="coach-sessions-n">{{item.totalCount}}</text>
+                    <text class="coach-sessions-l">{{t.coachStatSessions}}</text>
+                    <text class="coach-edit-btn" wx:if="{{item.mine}}" data-id="{{item.id}}" catchtap="openCoachEdit">{{t.coachEditBtn}}</text>
+                    <text class="coach-arrow">›</text>
+                </view>
             </view>
         </view>
 
@@ -109,4 +84,39 @@
             <text>{{t.coachFoot}}</text>
         </view>
     </block>
+
+    <!-- 教练编辑自己的卡片：仅本人卡片可见；服务端按 member_id 二次校验 -->
+    <view class="mask" wx:if="{{coachEditOpen}}" bindtap="closeCoachEdit">
+        <view class="sheet" catchtap="noop">
+            <view class="sheet-head">
+                <view class="sheet-titles">
+                    <text class="sheet-title">{{t.coachEditTitle}}</text>
+                    <text class="sheet-sub">{{t.coachEditHint}}</text>
+                </view>
+                <text class="sheet-close" bindtap="closeCoachEdit">{{t.close}}</text>
+            </view>
+            <scroll-view class="sheet-body" scroll-y enhanced show-scrollbar="{{false}}">
+                <view class="field">
+                    <text class="field-label">{{t.coachEditBio}}</text>
+                    <textarea class="field-textarea" maxlength="300" value="{{coachForm.bio}}" data-field="bio" bindinput="onCoachEditField" placeholder="{{t.coachEditBioPh}}" />
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.coachEditTags}}</text>
+                    <input class="field-input" maxlength="160" value="{{coachForm.tagsText}}" data-field="tagsText" bindinput="onCoachEditField" placeholder="{{t.coachEditTagsPh}}" />
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.coachEditRole}}</text>
+                    <input class="field-input" maxlength="20" value="{{coachForm.role}}" data-field="role" bindinput="onCoachEditField" placeholder="{{t.coachRoleEmpty}}" />
+                </view>
+                <view class="field">
+                    <text class="field-label">{{t.coachEditRoleEn}}</text>
+                    <input class="field-input" maxlength="40" value="{{coachForm.role_en}}" data-field="role_en" bindinput="onCoachEditField" placeholder="Head Coach" />
+                </view>
+                <text class="field-hint">{{t.coachEditNote}}</text>
+            </scroll-view>
+            <view class="sheet-foot">
+                <button class="primary-btn save-btn" bindtap="saveCoachCard">{{t.save}}</button>
+            </view>
+        </view>
+    </view>
 </view>

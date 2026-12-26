@@ -120,6 +120,7 @@ function decorate(raw, signups, today, myName, catalog) {
     const waitRoster = waiting.map(function (item) {
         return {
             name: item.name,
+            memberId: item.memberId || '',
             initial: initialsOf(item.name),
             tone: toneOf(item.name),
             isMe: item.name === myName,
@@ -137,6 +138,8 @@ function decorate(raw, signups, today, myName, catalog) {
             initials: c.initials,
             tone: c.tone,
             isCoach: !c.placeholder,
+            // 个人主页下探：教练卡优先 member_id，未绑定退回 coach id
+            profileId: c.memberId || c.id,
         };
     }).filter(function (c) {
         return c !== null;
@@ -148,6 +151,7 @@ function decorate(raw, signups, today, myName, catalog) {
     const roster = extra.map(function (item) {
         return {
             name: item.name,
+            memberId: item.memberId || '',
             initial: initialsOf(item.name),
             tone: toneOf(item.name),
             isMe: item.name === myName,
@@ -158,7 +162,7 @@ function decorate(raw, signups, today, myName, catalog) {
     // 首页场次卡展示的报名会员头像栈（最多 5 个，其余用 +N 表示）
     const MEMBER_AVATAR_MAX = 5;
     const memberAvatars = roster.slice(0, MEMBER_AVATAR_MAX).map(function (m) {
-        return { name: m.name, initial: m.initial, tone: m.tone, isMe: m.isMe, isCoach: m.isCoach };
+        return { name: m.name, memberId: m.memberId, initial: m.initial, tone: m.tone, isMe: m.isMe, isCoach: m.isCoach };
     });
     const memberMore = Math.max(0, roster.length - MEMBER_AVATAR_MAX);
     const mine = myName !== '' && extra.some(function (item) {
@@ -168,6 +172,9 @@ function decorate(raw, signups, today, myName, catalog) {
         return item.name === myName && item.checkedIn;
     });
     const isWater = raw.type === 'water';
+    const isOther = raw.type === 'other';
+    // 「其他」类型：手动输入名称，中文必填、英文可选；英文环境缺英文名时回退中文
+    const otherLabel = (isEn() ? (raw.typeLabelEn || raw.typeLabel) : raw.typeLabel) || i18n.t('typeOther');
     // 一场水训可多种艇型：boats 为新配置，旧数据回退 boatType/boatCount
     const boatSession = { boats: raw.boats, boatType: raw.boatType, boatCount: raw.boatCount };
     const boats = isWater ? lineupUtil.normalizeBoats(boatSession) : [];
@@ -180,13 +187,15 @@ function decorate(raw, signups, today, myName, catalog) {
         isWater: isWater,
         isStrength: isStrength,
         unlimited: isStrength,
-        typeKey: isStrength ? 'strength' : (isWater ? 'water' : 'land'),
-        typeBadgeClass: isStrength ? 'type-chip-strength' : (isWater ? 'type-chip-water' : 'type-chip-land'),
+        typeKey: isStrength ? 'strength' : (isWater ? 'water' : (isOther ? 'other' : 'land')),
+        typeBadgeClass: isStrength ? 'type-chip-strength' : (isWater ? 'type-chip-water' : (isOther ? 'type-chip-other' : 'type-chip-land')),
         boatType: boatType,
         boatCount: boatCount,
         boats: boats,
         waterMeta: waterMeta,
-        typeBadge: isStrength ? i18n.t('strengthBadge') : (isWater ? i18n.t('waterBadge') : i18n.t('landBadge')),
+        typeBadge: isStrength ? i18n.t('strengthBadge')
+            : (isWater ? i18n.t('waterBadge')
+                : (isOther ? otherLabel : i18n.t('landBadge'))),
         date: raw.date,
         dateLabel: dateLabel,
         weekday: raw.weekday,
@@ -276,7 +285,7 @@ function buildCoaches(signups, myName, catalog) {
     // all 已按日期 → 开始时间升序（近 → 远），筛选后仍保持该顺序。
     const all = buildAll(signups, myName, catalog).all;
     const list = (catalog && catalog.coaches) || [];
-    return list.map(function (c) {
+    return list.map(function (c, idx) {
         const mine = all.filter(function (s) {
             return s.coaches.some(function (x) {
                 return x.id === c.id;
@@ -301,7 +310,9 @@ function buildCoaches(signups, myName, catalog) {
         // 最近三场待训直接显示；其余待训 + 已结束场次进入折叠区（已结束排后）。
         const sessions = upcoming.slice(0, COACH_VISIBLE_COUNT).map(toItem);
         const rest = upcoming.slice(COACH_VISIBLE_COUNT).concat(ended).map(toItem);
+        const tags = c.tags || [];
         return {
+            idx: idx, // 分组展示后仍能用原下标定位折叠状态
             id: c.id,
             name: c.placeholder ? c.role : c.name,
             realName: c.name,
@@ -313,8 +324,13 @@ function buildCoaches(signups, myName, catalog) {
             isCoach: !c.placeholder,
             initials: c.initials,
             tone: c.tone,
-            tags: c.tags || [],
-            bio: c.bio,
+            tags: tags,
+            bio: c.bio || '',
+            memberId: c.memberId || '',
+            // 个人主页下探：优先会员编号（公开主页按 member_id 聚合），无绑定的教练卡退回 coach id
+            profileId: c.memberId || c.id,
+            // 有头衔/简介/标签的作为「带训教练」大卡置顶，其余为紧凑的认证教练卡
+            featured: !!(c.role || c.bio || tags.length),
             placeholder: !!c.placeholder,
             sessions: sessions,
             restSessions: rest,

@@ -1,0 +1,312 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 24rpx 28rpx 80rpx;
+}
+
+/* ---------- 顶部身份卡 ---------- */
+.hero {
+    position: relative;
+    display: flex;
+    padding: 44rpx 32rpx 36rpx;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 32rpx;
+    background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
+    box-shadow: 0 14rpx 36rpx rgba(58, 7, 80, 0.22);
+    overflow: hidden;
+}
+
+.hero-deco {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+}
+.hero-deco-a { width: 260rpx; height: 260rpx; top: -120rpx; right: -60rpx; }
+.hero-deco-b { width: 180rpx; height: 180rpx; bottom: -80rpx; left: -50rpx; }
+
+.pf-avatar {
+    display: flex;
+    width: 132rpx;
+    height: 132rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 52rpx;
+    font-weight: 700;
+    letter-spacing: 2rpx;
+    overflow: hidden;
+}
+.pf-avatar-img { width: 132rpx; height: 132rpx; }
+
+.avatar-halo {
+    border-radius: 50%;
+    padding: 6rpx;
+    background: #ffffff;
+    box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.18);
+}
+
+.pf-name {
+    margin-top: 20rpx;
+    color: #ffffff;
+    font-size: 44rpx;
+    font-weight: 700;
+}
+
+.pf-role-row {
+    display: flex;
+    margin-top: 10rpx;
+    align-items: center;
+}
+
+.pf-role {
+    color: #7fd9c4;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+.pf-role-muted { color: rgba(255, 255, 255, 0.72); font-weight: 400; }
+
+.pf-id {
+    margin-left: 14rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 20rpx;
+}
+
+.pf-stats {
+    display: flex;
+    margin-top: 26rpx;
+    padding: 16rpx 8rpx;
+    align-items: center;
+    border-radius: 20rpx;
+    background: rgba(255, 255, 255, 0.12);
+}
+.pf-stat {
+    display: flex;
+    min-width: 180rpx;
+    align-items: center;
+    flex-direction: column;
+}
+.pf-stat-n {
+    color: #ffffff;
+    font-size: 34rpx;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.pf-stat-l {
+    margin-top: 4rpx;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 20rpx;
+}
+.pf-stat-line {
+    width: 1rpx;
+    height: 44rpx;
+    background: rgba(255, 255, 255, 0.24);
+}
+
+/* ---------- 简介与标签 ---------- */
+.card {
+    margin-top: 24rpx;
+    padding: 26rpx 28rpx;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 26rpx rgba(102, 8, 116, 0.07);
+}
+
+.bio-wrap {
+    padding: 4rpx 0 4rpx 20rpx;
+    border-left: 4rpx solid #e3d3ed;
+}
+.pf-bio {
+    display: block;
+    color: #44556e;
+    font-size: 26rpx;
+    line-height: 1.8;
+}
+
+.tag-row {
+    display: flex;
+    margin-top: 16rpx;
+    flex-wrap: wrap;
+}
+.bio-wrap + .tag-row { margin-top: 18rpx; }
+
+.tag {
+    margin: 0 12rpx 12rpx 0;
+    padding: 8rpx 20rpx;
+    border-radius: 999rpx;
+    background: #fdfaff;
+    border: 1rpx solid #e3d3ed;
+    color: #660874;
+    font-size: 22rpx;
+    font-weight: 600;
+}
+
+/* ---------- 场次列表 ---------- */
+.section-head {
+    display: flex;
+    margin: 36rpx 4rpx 0;
+    align-items: baseline;
+    justify-content: space-between;
+}
+.section-title {
+    color: #0e1b2c;
+    font-size: 30rpx;
+    font-weight: 700;
+}
+.section-sub {
+    color: #8a97ab;
+    font-size: 24rpx;
+}
+
+.empty-card {
+    margin-top: 24rpx;
+    padding: 44rpx 24rpx;
+    border-radius: 24rpx;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.empty-title {
+    margin-top: 14rpx;
+    color: #8a97ab;
+    font-size: 24rpx;
+}
+
+.pf-session {
+    display: flex;
+    margin-top: 20rpx;
+    padding: 22rpx 24rpx;
+    align-items: center;
+    border-radius: 22rpx;
+    background: #ffffff;
+    box-shadow: 0 6rpx 20rpx rgba(102, 8, 116, 0.06);
+}
+
+.pfs-date {
+    display: flex;
+    width: 130rpx;
+    flex-direction: column;
+    align-items: center;
+}
+.pfs-day {
+    color: #660874;
+    font-size: 28rpx;
+    font-weight: 700;
+}
+.pfs-week {
+    margin-top: 4rpx;
+    color: #8a97ab;
+    font-size: 20rpx;
+}
+
+.pfs-body {
+    display: flex;
+    flex: 1;
+    margin-left: 20rpx;
+    min-width: 0;
+    flex-direction: column;
+}
+.pfs-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.pfs-title {
+    flex: 1;
+    min-width: 0;
+    color: #0e1b2c;
+    font-size: 27rpx;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pfs-coach-badge {
+    flex-shrink: 0;
+    margin-left: 10rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    background: #fff4d6;
+    color: #a06a00;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+.pfs-meta {
+    display: flex;
+    margin-top: 10rpx;
+    align-items: center;
+}
+.pfs-time {
+    margin-right: 14rpx;
+    color: #6b7b93;
+    font-size: 22rpx;
+}
+.pfs-status {
+    margin-left: auto;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+.pfs-open { background: #e6f7ef; color: #0f8f5f; }
+.pfs-full { background: #fff0e2; color: #c96a12; }
+.pfs-ended { background: #eef2f8; color: #7d8ca3; }
+
+.pf-more {
+    display: block;
+    margin-top: 24rpx;
+    color: #9aa8bd;
+    font-size: 22rpx;
+    text-align: center;
+}
+
+.lang-toggle {
+    position: absolute;
+    top: 24rpx;
+    right: 24rpx;
+    z-index: 2;
+    min-width: 64rpx;
+    padding: 8rpx 18rpx;
+    color: #ffffff;
+    font-size: 24rpx;
+    font-weight: 700;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2rpx solid rgba(255, 255, 255, 0.45);
+    border-radius: 999rpx;
+}
+
+/* 王冠：与全局样式一致 */
+.avatar-crown-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+.crown {
+    position: absolute;
+    top: -18rpx;
+    right: -12rpx;
+    z-index: 2;
+    font-size: 40rpx;
+    line-height: 1;
+    filter: drop-shadow(0 2rpx 6rpx rgba(0, 0, 0, 0.2));
+}
+
+/* type-chip 复用全局配色 */
+.type-chip {
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    font-size: 20rpx;
+    font-weight: 600;
+    background: #f1ecf7;
+    color: #660874;
+}
+.type-chip-water { background: #e3f2fd; color: #1565c0; }
+.type-chip-land { background: #fff3e5; color: #b9691b; }
+.type-chip-strength { background: #fce4ec; color: #ad1457; }
+.type-chip-other { background: #e0f2f1; color: #00695c; }

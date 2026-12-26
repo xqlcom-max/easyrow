@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的积分",
+  "navigationBarBackgroundColor": "#3a0750",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#F2F5FA",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": true
+}

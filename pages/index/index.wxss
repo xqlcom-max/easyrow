@@ -1,7 +1,8 @@
 .page {
     box-sizing: border-box;
     min-height: 100vh;
-    padding: 24rpx 28rpx 80rpx;
+    /* 底部留白 170rpx：自定义 tabBar 100rpx + iPhone 安全区，防止最后一张卡片被标签栏遮挡 */
+    padding: 24rpx 28rpx 170rpx;
 }
 
 /* 顶部头图 */
@@ -201,6 +202,10 @@
 
 .date-block.date-land {
     background: linear-gradient(160deg, #660874, #5a0d76);
+}
+
+.date-block.date-other {
+    background: linear-gradient(160deg, #2a9d8f, #1c7a6e);
 }
 
 .date-block.date-ended {
@@ -629,6 +634,12 @@ login-panel {
     background: #eef2f8;
 }
 
+/* 「其他」自定义训练类型 */
+.type-chip-other {
+    color: #166b60;
+    background: #e0f3ee;
+}
+
 .strength-tag {
     padding: 4rpx 14rpx;
     border-radius: 999rpx;
@@ -896,5 +907,77 @@ login-panel {
     background: #f2e6f7;
     color: #660874;
     font-size: 18rpx;
+    font-weight: 700;
+}
+
+/* ---------- 游客浏览（先体验后登录） ---------- */
+.hero-me-guest {
+    border: 1rpx dashed rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-me-badge {
+    flex-shrink: 0;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffe9b8;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+.guest-banner {
+    display: flex;
+    align-items: center;
+    margin: 20rpx 32rpx 0;
+    padding: 20rpx 26rpx;
+    border-radius: 20rpx;
+    background: #fdf6e7;
+    border: 1rpx solid #f0e2c0;
+}
+
+.guest-banner-text {
+    flex: 1;
+    color: #8a6a1f;
+    font-size: 24rpx;
+    line-height: 1.5;
+}
+
+.guest-banner-btn {
+    flex-shrink: 0;
+    margin-left: 18rpx;
+    padding: 10rpx 26rpx;
+    border-radius: 999rpx;
+    background: #660874;
+    color: #ffffff;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.login-mask {
+    z-index: 80;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-sheet {
+    width: 86%;
+    max-width: 640rpx;
+    padding: 34rpx 36rpx 44rpx;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 32rpx;
+}
+
+.login-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8rpx;
+}
+
+.login-sheet-title {
+    color: #0e1b2c;
+    font-size: 31rpx;
     font-weight: 700;
 }

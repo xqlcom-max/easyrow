@@ -4,7 +4,7 @@ const i18n = require('../../utils/i18n');
 const ability = require('../../utils/ability');
 const abilityDerive = require('../../utils/ability-derive');
 
-const EMPTY_PROFILE = { avatar: '', memberId: '', role: '', phone: '', wechat: '', gender: '', birthday: '', emergency_name: '', emergency_phone: '' };
+const EMPTY_PROFILE = { avatar: '', memberId: '', role: '', phone: '', wechat: '', gender: '', birthday: '', emergency_name: '', emergency_phone: '', bio: '', tags: [] };
 const AVATAR_MAX = 380000;
 
 function normalizeProfile(row) {
@@ -19,6 +19,8 @@ function normalizeProfile(row) {
         birthday: r.birthday || '',
         emergency_name: r.emergency_name || '',
         emergency_phone: r.emergency_phone || '',
+        bio: r.bio || '',
+        tags: Array.isArray(r.tags) ? r.tags : [],
     };
 }
 
@@ -89,6 +91,11 @@ Page({
         abilityLandText: '',
         abilityOpen: false,
         abilityForm: null,
+        // 本人的公开展示：个人简介 + 标签（本人可编辑，服务端限定只改自己）
+        showcaseOpen: false,
+        showcaseForm: { bio: '', tagsText: '' },
+        showcaseTags: [],
+        myCoachCard: false, // 本人在教练名单里（coaches.member_id = profiles.member_id）
         // 本人自填画像（身高/体重/臂展/属性标签）
         selfOpen: false,
         selfForm: { height_cm: '', weight_kg: '', armspan_cm: '', self_tags: '' },
@@ -96,16 +103,24 @@ Page({
     },
 
     onShow() {
-        i18n.syncTabBar(this, 3);
+        i18n.syncTabBar(this, 4);
         wx.setNavigationBarTitle({ title: i18n.t('navMine') });
         this.restore();
+    },
+
+    onShareAppMessage() {
+        return {
+            title: i18n.t('shareMineTitle'),
+            desc: i18n.t('shareMineDesc'),
+            path: '/pages/index/index',
+        };
     },
 
     toggleLang() {
         i18n.toggleLang();
         this.setData(i18n.pageData());
         wx.setNavigationBarTitle({ title: i18n.t('navMine') });
-        i18n.syncTabBar(this, 3);
+        i18n.syncTabBar(this, 4);
         this.restore();
     },
 
@@ -181,6 +196,9 @@ Page({
             isAdmin: admin,
             profile: profile,
             profileRows: buildProfileRows(t, profile),
+            showcaseTags: profile.tags || [],
+            // 教练名单按 member_id 关联本人：为教练提供「编辑教练介绍」直达入口
+            myCoachCard: !!profile.memberId && (catalog.coaches || []).some(function (c) { return c.memberId === profile.memberId; }),
             genderOptions: [
                 { v: 'male', label: t.pfGenderMale },
                 { v: 'female', label: t.pfGenderFemale },
@@ -550,9 +568,64 @@ Page({
             registerMode: false,
             profile: profile,
             profileRows: buildProfileRows(t, profile),
+            showcaseTags: profile.tags || [],
             profileIncomplete: !!this.data.mine.myName && (!profile.phone || !profile.wechat),
         });
         wx.showToast({ title: t.pfSaved, icon: 'success' });
+    },
+
+    // ---------- 我的展示：个人简介 + 标签（本人可编辑） ----------
+    openShowcaseEdit() {
+        const p = this.data.profile || {};
+        this.setData({
+            showcaseOpen: true,
+            showcaseForm: { bio: p.bio || '', tagsText: (p.tags || []).join('、') },
+        });
+    },
+
+    closeShowcaseEdit() {
+        this.setData({ showcaseOpen: false });
+    },
+
+    onShowcaseField(e) {
+        const field = e.currentTarget.dataset.field;
+        if (!field) return;
+        const form = Object.assign({}, this.data.showcaseForm);
+        form[field] = e.detail.value;
+        this.setData({ showcaseForm: form });
+    },
+
+    async saveShowcase() {
+        const t = this.data.t;
+        wx.showLoading({ title: t.saving });
+        const res = await store.saveMyShowcase(this.data.showcaseForm);
+        wx.hideLoading();
+        if (res.error) {
+            wx.showToast({ title: i18n.errMsg(res.error), icon: 'none', duration: 2500 });
+            return;
+        }
+        const fresh = await store.getMyProfile();
+        const profile = fresh.data ? normalizeProfile(fresh.data) : this.data.profile;
+        this.setData({
+            showcaseOpen: false,
+            profile: profile,
+            profileRows: buildProfileRows(t, profile),
+            showcaseTags: profile.tags || [],
+        });
+        wx.showToast({ title: t.myShowcaseSaved, icon: 'success' });
+    },
+
+    // 教练直达教练页并自动打开本人卡片编辑弹层（一次性标记，由 coaches.onShow 消费）
+    goCoachEdit() {
+        try { wx.setStorageSync('editMyCoachCard', true); } catch (err) { /* 存储不可用时仍能跳转 */ }
+        wx.switchTab({ url: '/pages/coaches/coaches' });
+    },
+
+    // 全局下探：点击本人头像卡打开公开个人主页（未认证时 pid 为空不跳转）
+    goProfile(event) {
+        const id = event.currentTarget.dataset.pid;
+        if (!id) return;
+        wx.navigateTo({ url: '/pages/profile/profile?id=' + id });
     },
 
     noop() {},

@@ -1,7 +1,8 @@
 .page {
     box-sizing: border-box;
     min-height: 100vh;
-    padding: 24rpx 28rpx 80rpx;
+    /* 底部留白 170rpx：自定义 tabBar 100rpx + iPhone 安全区，防止最后一张卡片被标签栏遮挡 */
+    padding: 24rpx 28rpx 170rpx;
 }
 
 .profile {
@@ -573,3 +574,63 @@
     font-size: 22rpx;
     font-weight: 600;
 }
+
+/* ---------- v4.21.7 我的展示：本人可编辑的简介与标签 ---------- */
+.showcase-card { border-left: 6rpx solid #660874; }
+.showcase-bio {
+    display: block;
+    margin-top: 12rpx;
+    color: #44556e;
+    font-size: 26rpx;
+    line-height: 1.75;
+}
+.showcase-empty {
+    display: block;
+    margin-top: 12rpx;
+    color: #9aa8bd;
+    font-size: 24rpx;
+}
+.showcase-tags { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
+.showcase-tag {
+    margin: 0 12rpx 10rpx 0;
+    padding: 8rpx 20rpx;
+    border-radius: 999rpx;
+    border: 1rpx solid #e3d3ed;
+    background: #ffffff;
+    color: #660874;
+    font-size: 22rpx;
+    font-weight: 600;
+}
+.showcase-coach {
+    display: flex;
+    margin-top: 16rpx;
+    padding: 18rpx 20rpx;
+    align-items: center;
+    border-radius: 16rpx;
+    background: linear-gradient(100deg, #f7eefb, #eef8f5);
+}
+.showcase-coach-icon { font-size: 30rpx; }
+.showcase-coach-text {
+    flex: 1;
+    margin-left: 14rpx;
+    color: #660874;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+.showcase-coach-arrow { color: #660874; font-size: 32rpx; line-height: 1; }
+
+/* 弹层补充样式（自填画像与我的展示弹层共用） */
+.sheet-titles { display: flex; flex-direction: column; }
+.sheet-sub { margin-top: 6rpx; color: #8a97ab; font-size: 22rpx; }
+.field-textarea {
+    width: 100%;
+    height: 180rpx;
+    box-sizing: border-box;
+    padding: 18rpx 22rpx;
+    border-radius: 14rpx;
+    background: #f4f6fb;
+    color: #0e1b2c;
+    font-size: 26rpx;
+    line-height: 1.6;
+}
+.save-btn { width: 100%; }

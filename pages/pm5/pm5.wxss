@@ -1081,3 +1081,100 @@
 .plan-clear::after {
     border: none;
 }
+
+/* 今日团队动态 */
+.team-total {
+    display: block;
+    font-size: 26rpx;
+    color: #4a5568;
+    font-weight: 600;
+    margin-bottom: 18rpx;
+}
+
+.team-row {
+    display: flex;
+    align-items: center;
+    padding: 10rpx 0;
+}
+
+.team-name {
+    width: 120rpx;
+    font-size: 25rpx;
+    color: #2d3748;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.team-name.self {
+    color: #660874;
+    font-weight: 700;
+}
+
+.team-bar-wrap {
+    flex: 1;
+    height: 22rpx;
+    background: #F2F5FA;
+    border-radius: 11rpx;
+    overflow: hidden;
+    margin: 0 16rpx;
+}
+
+.team-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #660874, #a24bb0);
+    border-radius: 11rpx;
+}
+
+.team-dist {
+    width: 140rpx;
+    text-align: right;
+    font-size: 23rpx;
+    color: #8A97AB;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.team-hint {
+    display: block;
+    margin-top: 14rpx;
+    font-size: 20rpx;
+    color: #A0AEC0;
+}
+
+/* 卡片折叠 */
+.fold-head {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.fold-head .card-note {
+    margin-left: auto;
+    margin-right: 8rpx;
+}
+
+.fold-arrow {
+    margin-left: auto;
+    font-size: 30rpx;
+    color: #A0AEC0;
+    transition: transform 0.2s ease;
+    transform: rotate(0deg);
+}
+
+.fold-arrow.open {
+    transform: rotate(90deg);
+}
+
+/* 折叠头内已有 note 时箭头贴右；无 note 时箭头仍贴右 */
+.fold-head .card-note + .fold-arrow {
+    margin-left: 0;
+}
+
+/* 训练方案卡：修正 2K 按钮移到折叠体内第一行 */
+.plan-edit-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6rpx;
+}

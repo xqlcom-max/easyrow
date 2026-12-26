@@ -21,11 +21,13 @@
         </view>
     </view>
 
-    <!-- 今日陆上训练签到：连接 PM5 自动签到 -->
+    <!-- 今日陆上训练签到：连接 PM5 自动签到（默认折叠） -->
     <view class="card checkin-card">
-        <view class="card-head">
+        <view class="card-head fold-head" data-card="checkin" bindtap="toggleCard">
             <text class="card-title">{{t.pm5CheckinTitle}}</text>
+            <text class="fold-arrow {{collapsed.checkin ? '' : 'open'}}">›</text>
         </view>
+        <block wx:if="{{!collapsed.checkin}}">
         <text class="card-sub">{{t.pm5CheckinSub}}</text>
         <view class="checkin-empty" wx:if="{{today.length === 0}}">{{bound ? t.pm5CheckinNoSession : t.pm5CheckinNeedBind}}</view>
         <view class="checkin-row" wx:for="{{today}}" wx:key="id">
@@ -36,6 +38,7 @@
             <text class="checkin-tag checkin-{{item.status}}">{{item.statusText}}</text>
         </view>
         <view class="checkin-banner checkin-banner-{{checkinTone}}" wx:if="{{checkinText}}">{{checkinText}}</view>
+        </block>
     </view>
 
     <!-- 未连接：引导 / 搜索 / 连接 / 设备列表 -->
@@ -144,10 +147,14 @@
         <button class="btn-ghost disconnect-btn" bindtap="disconnect">{{t.pm5Disconnect}}</button>
     </block>
 
-    <!-- 个性化训练方案：以个人 2K 配速生成 -->
+    <!-- 个性化训练方案：以个人 2K 配速生成（默认折叠） -->
     <view class="card plan-card">
-        <view class="card-head">
+        <view class="card-head fold-head" data-card="plan" bindtap="toggleCard">
             <text class="card-title">{{t.planTitle}}</text>
+            <text class="fold-arrow {{collapsed.plan ? '' : 'open'}}">›</text>
+        </view>
+        <block wx:if="{{!collapsed.plan}}">
+        <view class="plan-edit-row">
             <text class="plan-edit" bindtap="openPlanEdit">{{t.planEditBtn}}</text>
         </view>
         <block wx:if="{{trainingPlan.has}}">
@@ -190,14 +197,40 @@
             <text class="plan-empty-t">{{t.planEmptyTitle}}</text>
             <text class="plan-empty-d">{{t.planEmptyDesc}}</text>
         </view>
+        </block>
     </view>
 
-    <!-- 训练日志 -->
+    <!-- 今日团队动态（默认折叠） -->
+    <view class="card team-card">
+        <view class="card-head fold-head" data-card="team" bindtap="toggleCard">
+            <text class="card-title">{{t.dayBoardTitle}}</text>
+            <text class="card-note" wx:if="{{teamBoard.rowers > 0}}">{{teamBoard.headText}}</text>
+            <text class="fold-arrow {{collapsed.team ? '' : 'open'}}">›</text>
+        </view>
+        <block wx:if="{{!collapsed.team}}">
+        <text class="logs-empty" wx:if="{{teamBoard.rows.length === 0}}">{{t.dayBoardEmpty}}</text>
+        <block wx:else>
+            <text class="team-total">{{teamBoard.totalText}}</text>
+            <view class="team-row" wx:for="{{teamBoard.rows}}" wx:key="who" data-pid="{{item.who}}" bindtap="goProfile">
+                <text class="team-name {{item.isSelf ? 'self' : ''}}">{{item.nameLabel}}</text>
+                <view class="team-bar-wrap">
+                    <view class="team-bar" style="width: {{item.barPct}}%;"></view>
+                </view>
+                <text class="team-dist">{{item.distText}}</text>
+            </view>
+            <text class="team-hint">{{t.dayBoardTopHint}}</text>
+        </block>
+        </block>
+    </view>
+
+    <!-- 训练日志（默认折叠） -->
     <view class="card logs-card">
-        <view class="card-head">
+        <view class="card-head fold-head" data-card="logs" bindtap="toggleCard">
             <text class="card-title">{{t.pm5LogsTitle}}</text>
             <text class="card-note">{{logCountText}}</text>
+            <text class="fold-arrow {{collapsed.logs ? '' : 'open'}}">›</text>
         </view>
+        <block wx:if="{{!collapsed.logs}}">
         <text class="logs-empty" wx:if="{{recentLogs.length === 0}}">{{t.pm5LogsEmpty}}</text>
         <view class="log-item" wx:for="{{recentLogs}}" wx:key="id">
             <view class="log-top">
@@ -207,12 +240,18 @@
             </view>
             <text class="log-sub" wx:if="{{item.subText}}">{{item.subText}}</text>
         </view>
+        </block>
     </view>
 
-    <!-- 连接日志 -->
+    <!-- 连接日志（默认折叠） -->
     <view class="card conn-log-card" wx:if="{{logs.length > 0}}">
-        <text class="card-title">{{t.pm5LogTitle}}</text>
+        <view class="card-head fold-head" data-card="connlog" bindtap="toggleCard">
+            <text class="card-title">{{t.pm5LogTitle}}</text>
+            <text class="fold-arrow {{collapsed.connlog ? '' : 'open'}}">›</text>
+        </view>
+        <block wx:if="{{!collapsed.connlog}}">
         <view wx:for="{{logs}}" wx:key="id" class="conn-log-line">{{item.text}}</view>
+        </block>
     </view>
 
     <!-- 2K 成绩修正弹层：时间输入器（分 / 秒 / 0.1 秒三列滚轮） -->

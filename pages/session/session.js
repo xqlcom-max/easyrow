@@ -10,7 +10,9 @@ Page({
     data: {
         t: {},
         lang: 'zh',
-        viewState: 'checking', // checking / signed-out / loading / ready / error / notfound
+        viewState: 'checking', // checking / loading / ready / error / notfound
+        guest: false, // 游客态：可浏览详情与名单，操作前引导登录
+        loginOpen: false, // 登录弹层
         sessionId: '',
         s: null,
         errorDetail: '',
@@ -19,8 +21,9 @@ Page({
         bound: false,
         catalog: null,
         isAdmin: false,
+        canCheckin: false, // 超级管理员 / 认证教练：可生成签到核销二维码（水训与陆训均可）
         seatSheet: { open: false, title: '', options: [] },
-        // 水训扫码签到：负责人二维码弹层
+        // 训练签到核销：认证教练二维码弹层
         qrOpen: false,
         qrLoading: false,
         qrPayload: '',
@@ -38,6 +41,19 @@ Page({
         wx.setNavigationBarTitle({ title: i18n.t('navSession') });
     },
 
+    // 分享到微信群：带场次 id，好友点开直达本场次详情
+    onShareAppMessage() {
+        const s = this.data.s || {};
+        const title = s && s.displayTitle
+            ? i18n.fmt('shareSessionTitleFmt', s.dateLabel + ' ' + s.displayTitle)
+            : i18n.t('shareIndexTitle');
+        return {
+            title: title,
+            desc: i18n.t('shareSessionDesc'),
+            path: '/pages/session/session?id=' + encodeURIComponent(this.data.sessionId || ''),
+        };
+    },
+
     onHide() {
         if (this.data.qrOpen) this.setData({ qrOpen: false });
     },
@@ -53,26 +69,24 @@ Page({
         // 已有内容时静默刷新，避免每次进入场次页都整页转圈
         const hasContent = this.data.viewState === 'ready' || this.data.viewState === 'notfound';
         if (!hasContent) this.setData({ viewState: 'checking', t: i18n.dict(), lang: i18n.getLang() });
-        const signed = await store.isSignedIn();
-        if (!signed) {
-            this.setData({ viewState: 'signed-out' });
-            return;
-        }
+        // 游客也可浏览场次详情（anon 只读）；报名/候补/签到等操作时再引导登录
         this.load();
     },
 
     async load() {
         const hasContent = this.data.viewState === 'ready' || this.data.viewState === 'notfound';
         if (!hasContent) this.setData({ viewState: 'loading' });
-        // 身份、管理员判定与业务数据一起并发（原先串行等待两次，每次内部又重复请求会话与资料）
-        const [catRes, signupsRes, waitRes, myWaitRes, abRes, identityRes, isAdmin] = await Promise.all([
+        const signed = await store.isSignedIn();
+        // 身份、管理员判定与业务数据一起并发（游客跳过登录态相关请求）
+        const [catRes, signupsRes, waitRes, myWaitRes, abRes, identityRes, isAdmin, isCoachAdmin] = await Promise.all([
             store.loadCatalog(),
             store.getAllSignups(),
             store.getAllWaitlist(),
-            store.getMyWaitIds(),
-            store.loadAbilities(),
-            store.getMyIdentity(),
-            store.isAdmin(),
+            signed ? store.getMyWaitIds() : Promise.resolve({ data: [], error: null }),
+            signed ? store.loadAbilities() : Promise.resolve({ data: {}, error: null }),
+            signed ? store.getMyIdentity() : Promise.resolve({ data: { signedIn: false, bound: false, uid: '', name: '', memberId: '', profile: null }, error: null }),
+            signed ? store.isAdmin() : Promise.resolve(false),
+            signed ? store.isCoachAdmin() : Promise.resolve(false),
         ]);
         if (catRes.error || signupsRes.error || waitRes.error) {
             const fails = [catRes.error, signupsRes.error, waitRes.error].filter(function (e) { return !!e; });
@@ -131,7 +145,8 @@ Page({
         }
         this.setData({
             viewState: 'ready', s: s, myName: myName, myMemberId: myMemberId, bound: !!identity.bound,
-            catalog: catalog, isAdmin: isAdmin,
+            guest: !signed, catalog: catalog, isAdmin: isAdmin,
+            canCheckin: isAdmin || isCoachAdmin,
         });
     },
 
@@ -141,8 +156,20 @@ Page({
 
     onSignedIn() {
         getApp().resetSession();
+        this.setData({ loginOpen: false });
         this.restore();
     },
+
+    // 游客点「立即登录」：打开登录弹层
+    openLogin() {
+        this.setData({ loginOpen: true });
+    },
+
+    closeLogin() {
+        this.setData({ loginOpen: false });
+    },
+
+    noopLogin() {},
 
     goHome() {
         wx.switchTab({ url: '/pages/index/index' });
@@ -152,13 +179,24 @@ Page({
         wx.switchTab({ url: '/pages/coaches/coaches' });
     },
 
+    // 全局下探：点击教练/会员名或头像打开公开个人主页（v4.21.8）
+    goProfile(event) {
+        const id = event.currentTarget.dataset.pid;
+        if (!id) return;
+        wx.navigateTo({ url: '/pages/profile/profile?id=' + id });
+    },
+
     sessionLabel() {
         const s = this.data.s;
         return s ? s.dateLabel + ' ' + s.weekdayLabel + ' ' + s.time + ' ' + s.displayTitle : '';
     },
 
-    // 报名 / 候补都直接使用当前微信账号已认证的姓名；未认证则引导去「我的」完成绑定。
+    // 报名 / 候补：游客先弹登录（审核要求体验后再授权），已登录未认证则引导去「我的」绑定。
     promptBind() {
+        if (this.data.guest) {
+            this.setData({ loginOpen: true });
+            return;
+        }
         const t = this.data.t;
         wx.showModal({
             title: t.needBindTitle,
@@ -470,11 +508,11 @@ Page({
         this.load();
     },
 
-    // ---------- 水训扫码签到 ----------
-    // 负责人（管理员）：为当前水训场次生成签到二维码（服务端签发 8 位随机码，默认 4 小时有效）
+    // ---------- 训练签到核销（水训 / 陆训） ----------
+    // 超级管理员 / 认证教练：为当前场次生成签到核销二维码（服务端签发 8 位随机码，默认 4 小时有效）
     openCheckinQr() {
         const s = this.data.s;
-        if (!this.data.isAdmin || !s || !s.isWater) return;
+        if (!this.data.canCheckin || !s) return;
         this.generateCheckinQr();
     },
 
@@ -573,10 +611,14 @@ Page({
         });
     },
 
-    // 学员：扫描负责人出示的签到二维码
+    // 学员：扫描负责人出示的签到二维码（游客先登录再签到）
     scanCheckin() {
         const that = this;
         const t = this.data.t;
+        if (this.data.guest) {
+            this.setData({ loginOpen: true });
+            return;
+        }
         wx.scanCode({
             onlyFromCamera: false,
             scanType: ['qrCode'],
@@ -607,6 +649,10 @@ Page({
         }
         const status = res.data && res.data.status;
         wx.showToast({ title: status === 'already' ? t.qrAlready : t.qrChecked, icon: 'success', duration: 2200 });
+        // 签到成功后触发积分发放（服务端幂等；带训场次 x1.5 由服务端判定）
+        if (status === 'checked_in') {
+            store.grantCheckinPoints(parsed.sessionId).catch(function () {});
+        }
         this.load();
     },
 });

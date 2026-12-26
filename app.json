@@ -5,6 +5,8 @@
     "pages/coaches/coaches",
     "pages/mine/mine",
     "pages/pm5/pm5",
+    "pages/points/points",
+    "pages/profile/profile",
     "pages/admin/admin"
   ],
   "window": {
@@ -37,6 +39,12 @@
         "text": "划船",
         "iconPath": "assets/tab/pm5.png",
         "selectedIconPath": "assets/tab/pm5-active.png"
+      },
+      {
+        "pagePath": "pages/points/points",
+        "text": "积分",
+        "iconPath": "assets/tab/pts.png",
+        "selectedIconPath": "assets/tab/pts-active.png"
       },
       {
         "pagePath": "pages/mine/mine",

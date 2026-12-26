@@ -16,6 +16,12 @@
             <text class="hero-me-name">{{myName}}</text>
             <text class="hero-me-link">{{t.viewMy}}</text>
         </view>
+        <!-- 游客态：不强制登录，展示「立即登录」入口，用户浏览后自行选择 -->
+        <view class="hero-me hero-me-guest" wx:elif="{{guest}}" bindtap="openLogin">
+            <text class="hero-me-badge">{{t.guestBadge}}</text>
+            <text class="hero-me-name">{{t.guestMine}}</text>
+            <text class="hero-me-link">{{t.guestLoginNow}} ›</text>
+        </view>
         <view class="hero-me hero-me-empty" wx:else bindtap="goMine">
             <text>{{t.notBound}}</text>
         </view>
@@ -25,10 +31,6 @@
         <view class="spinner"></view>
         <text class="state-title">{{t.checking}}</text>
         <text class="state-desc">{{t.moment}}</text>
-    </view>
-
-    <view class="state-card state-card-login" wx:elif="{{viewState === 'signed-out'}}">
-        <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
     </view>
 
     <view class="state-card" wx:elif="{{viewState === 'loading'}}">
@@ -109,7 +111,7 @@
                 </view>
                 <view class="session-line session-line-sub">
                     <view class="member-inline" wx:if="{{item.memberAvatars.length > 0}}">
-                        <view class="avatar-crown-wrap" wx:for="{{item.memberAvatars}}" wx:for-item="m" wx:key="name">
+                        <view class="avatar-crown-wrap" wx:for="{{item.memberAvatars}}" wx:for-item="m" wx:key="name" catchtap="goProfile" data-pid="{{m.memberId || m.name}}">
                             <view class="member-dot tone-{{m.tone}} {{m.isMe ? 'member-dot-me' : ''}}">{{m.initial}}</view>
                             <text class="crown crown-sm" wx:if="{{m.isCoach}}">👑</text>
                         </view>
@@ -153,4 +155,21 @@
             <text class="tip-line">{{t.rule4}}</text>
         </view>
     </block>
+
+    <!-- 游客提示横幅（列表上方，浏览时可见、不打扰） -->
+    <view class="guest-banner" wx:if="{{guest && viewState === 'ready'}}" bindtap="openLogin">
+        <text class="guest-banner-text">{{t.guestHintHome}}</text>
+        <text class="guest-banner-btn">{{t.guestLoginNow}}</text>
+    </view>
+
+    <!-- 登录弹层：游客主动点击「立即登录」后才出现 -->
+    <view class="mask login-mask" wx:if="{{loginOpen}}" bindtap="closeLogin">
+        <view class="login-sheet" catchtap="noopLogin">
+            <view class="login-sheet-head">
+                <text class="login-sheet-title">{{t.guestLoginTitle}}</text>
+                <text class="sheet-close" bindtap="closeLogin">{{t.close}}</text>
+            </view>
+            <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
+        </view>
+    </view>
 </view>

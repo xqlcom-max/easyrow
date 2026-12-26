@@ -1,0 +1,159 @@
+<!--wxml-->
+<view class="page">
+    <!-- 检查/加载 -->
+    <view wx:if="{{viewState === 'checking' || viewState === 'loading'}}" class="panel state-panel">
+        <text class="state-text">{{viewState === 'checking' ? t.checking : t.loading}}</text>
+    </view>
+
+    <!-- 错误 -->
+    <view wx:elif="{{viewState === 'error'}}" class="panel state-panel">
+        <text class="state-text">{{t.readError}}</text>
+        <text class="error-detail">{{errorDetail}}</text>
+    </view>
+
+    <!-- 主体 -->
+    <block wx:else>
+        <!-- 余额卡：游客显示登录引导，点击弹出登录 -->
+        <view class="balance-card" bindtap="{{guest ? 'openLogin' : ''}}">
+            <text class="balance-label">{{t.ptsTitle}}</text>
+            <text class="balance-num" wx:if="{{!guest}}">{{balanceText}}</text>
+            <text class="balance-guest" wx:else>{{t.guestShopHint}}</text>
+            <text class="balance-login-btn" wx:if="{{guest}}">{{t.guestLoginNow}} ›</text>
+        </view>
+
+        <!-- 商城管理员专属：扫码核销兑换码（入口从后台移至此） -->
+        <view class="verify-entry" wx:if="{{canVerify}}">
+            <view class="verify-entry-left">
+                <text class="verify-entry-h">{{t.ptsVerifyEntryH}}</text>
+                <text class="verify-entry-desc">{{t.ptsVerifyEntryDesc}}</text>
+            </view>
+            <view class="verify-entry-btn" bindtap="scanVerify">{{t.ptsVerifyScanBtn}}</view>
+        </view>
+
+        <!-- 规则 -->
+        <view class="panel rules-panel">
+            <text class="panel-title">{{t.ptsRuleTitle}}</text>
+            <view class="rule-row" wx:for="{{rules}}" wx:key="*this">
+                <text class="rule-dot">·</text>
+                <text class="rule-text">{{item}}</text>
+            </view>
+            <text class="rule-note">{{t.ptsRuleNote}}</text>
+        </view>
+
+        <!-- 子标签 -->
+        <view class="seg">
+            <view class="seg-item {{tab === 'ledger' ? 'on' : ''}}" data-tab="ledger" bindtap="switchTab">
+                <text>{{t.ptsLedgerTitle}}</text>
+            </view>
+            <view class="seg-item {{tab === 'shop' ? 'on' : ''}}" data-tab="shop" bindtap="switchTab">
+                <text>{{t.ptsShopTitle}}</text>
+            </view>
+            <view class="seg-item {{tab === 'history' ? 'on' : ''}}" data-tab="history" bindtap="switchTab">
+                <text>{{t.ptsCodeTitle}}</text>
+            </view>
+        </view>
+
+        <!-- 明细：游客显示登录引导 -->
+        <view wx:if="{{tab === 'ledger'}}" class="panel">
+            <view wx:if="{{guest}}" class="empty"><text>{{t.guestMine}}</text></view>
+            <block wx:else>
+                <view wx:if="{{!ledger.length}}" class="empty"><text>{{t.ptsEmpty}}</text></view>
+                <view class="ledger-row" wx:for="{{ledger}}" wx:key="id">
+                    <view class="ledger-left">
+                        <text class="ledger-label">{{item.label}}</text>
+                        <text class="ledger-date">{{item.dateText}}</text>
+                    </view>
+                    <text class="ledger-delta {{item.earn ? 'earn' : 'spend'}}">{{item.deltaText}}</text>
+                </view>
+            </block>
+        </view>
+
+        <!-- 商城：大图卡片式（图上文下） -->
+        <view wx:elif="{{tab === 'shop'}}">
+            <view class="shop-desc-panel">
+                <text class="rule-note">{{t.ptsShopDesc}}</text>
+            </view>
+            <view wx:if="{{!shop.length}}" class="panel"><view class="empty"><text>{{t.ptsShopEmpty}}</text></view></view>
+            <view class="shop-card2" wx:for="{{shop}}" wx:key="id">
+                <view class="shop-img-wrap">
+                    <image class="shop-img2" src="{{item.image}}" mode="aspectFill" wx:if="{{item.image}}"></image>
+                    <view class="shop-soldout-mask" wx:if="{{item.soldOut}}"><text>{{t.ptsShopSoldOut}}</text></view>
+                </view>
+                <view class="shop-body">
+                    <view class="shop-title-row">
+                        <text class="shop-title2">{{item.title}}</text>
+                        <text class="shop-stock2 {{item.soldOut ? 'out' : ''}}">{{item.stockText}}</text>
+                    </view>
+                    <text class="shop-desc2" wx:if="{{item.desc}}">{{item.desc}}</text>
+                    <view class="shop-foot">
+                        <text class="shop-cost2">{{item.costText}}</text>
+                        <button class="shop-btn2 {{item.affordable ? '' : 'disabled'}}" data-id="{{item.id}}" bindtap="redeem" disabled="{{item.soldOut}}">
+                            {{t.ptsRedeemBtn}}
+                        </button>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <!-- 兑换记录：游客显示登录引导 -->
+        <view wx:else class="panel">
+            <view wx:if="{{guest}}" class="empty"><text>{{t.guestMine}}</text></view>
+            <block wx:else>
+                <view wx:if="{{!redemptions.length}}" class="empty"><text>{{t.ptsCodeEmpty}}</text></view>
+                <view class="red-row" wx:for="{{redemptions}}" wx:key="id" data-code="{{item.code}}" bindtap="copyCode">
+                    <view class="red-left">
+                        <text class="red-title">{{item.itemTitle}}</text>
+                        <text class="red-code">{{item.codeText}}</text>
+                    </view>
+                    <view class="red-right">
+                        <text class="red-status {{item.done ? 'done' : 'pending'}}">{{item.statusText}}</text>
+                        <text class="red-date">{{item.dateText}}</text>
+                        <text class="red-qr-btn" wx:if="{{!item.done}}" data-code="{{item.code}}" catchtap="showCodeQr">{{t.ptsVerifyShowQr}}</text>
+                    </view>
+                </view>
+                <text class="rule-note" wx:if="{{redemptions.length}}">{{t.ptsCopiedHint || ''}}</text>
+            </block>
+        </view>
+    </block>
+
+    <!-- 登录弹层：游客主动点击后才出现 -->
+    <view class="mask login-mask" wx:if="{{loginOpen}}" bindtap="closeLogin">
+        <view class="login-sheet" catchtap="noopLogin">
+            <view class="login-sheet-head">
+                <text class="login-sheet-title">{{t.guestLoginTitle}}</text>
+                <text class="login-sheet-close" bindtap="closeLogin">{{t.close}}</text>
+            </view>
+            <login-panel lang="{{lang}}" bind:signedin="onSignedIn" />
+        </view>
+    </view>
+
+    <!-- 扫码核销弹层（商城管理员专用，扫码为主、手输兜底） -->
+    <view class="mask" wx:if="{{verifyOpen}}" bindtap="closeVerify">
+        <view class="login-sheet" catchtap="noopLogin">
+            <view class="login-sheet-head">
+                <text class="login-sheet-title">{{t.ptsVerifyEntryH}}</text>
+                <text class="login-sheet-close" bindtap="closeVerify">{{t.close}}</text>
+            </view>
+            <text class="qr-hint">{{t.ptsVerifyEntryDesc}}</text>
+            <button class="verify-scan-btn" bindtap="scanVerify">{{t.ptsVerifyScanBtn}}</button>
+            <view class="verify-or">—</view>
+            <input class="verify-input" value="{{verifyCode}}" placeholder="{{t.ptsVerifyManualPh}}" bindinput="onVerifyInput" />
+            <view class="verify-result {{verifyResult.ok ? 'ok' : 'fail'}}" wx:if="{{verifyResult}}"><text>{{verifyResult.text}}</text></view>
+            <button class="verify-submit-btn" bindtap="submitVerify">{{t.shopVerifyBtn}}</button>
+        </view>
+    </view>
+
+    <!-- 兑换码二维码弹层（学员出示给管理员扫码） -->
+    <view class="mask" wx:if="{{qrOpen}}" bindtap="closeCodeQr">
+        <view class="qr-sheet" catchtap="noopQr">
+            <view class="login-sheet-head">
+                <text class="login-sheet-title">{{t.ptsVerifyQrTitle}}</text>
+                <text class="login-sheet-close" bindtap="closeCodeQr">{{t.close}}</text>
+            </view>
+            <canvas type="2d" id="redeemQr" class="redeem-qr-canvas"></canvas>
+            <text class="qr-code-text" wx:if="{{qrCode}}">{{qrCode}}</text>
+            <text class="qr-error-text" wx:if="{{qrError}}">{{qrError}}</text>
+            <text class="qr-hint">{{t.ptsVerifyQrHint}}</text>
+        </view>
+    </view>
+</view>

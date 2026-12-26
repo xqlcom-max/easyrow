@@ -4,6 +4,7 @@ const LIST = [
     { pagePath: '/pages/index/index', iconPath: '/assets/tab/camp.png', selectedIconPath: '/assets/tab/camp-active.png', key: 'tabTrain' },
     { pagePath: '/pages/coaches/coaches', iconPath: '/assets/tab/coach.png', selectedIconPath: '/assets/tab/coach-active.png', key: 'tabCoach' },
     { pagePath: '/pages/pm5/pm5', iconPath: '/assets/tab/pm5.png', selectedIconPath: '/assets/tab/pm5-active.png', key: 'tabPm5' },
+    { pagePath: '/pages/points/points', iconPath: '/assets/tab/pts.png', selectedIconPath: '/assets/tab/pts-active.png', key: 'tabPts' },
     { pagePath: '/pages/mine/mine', iconPath: '/assets/tab/me.png', selectedIconPath: '/assets/tab/me-active.png', key: 'tabMe' },
 ];
 

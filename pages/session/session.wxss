@@ -28,6 +28,10 @@
     background: linear-gradient(140deg, #3a0750 0%, #6a0f8a 58%, #660874 100%);
 }
 
+.detail-head.head-other {
+    background: linear-gradient(140deg, #1c7a6e 0%, #2a9d8f 58%, #137066 100%);
+}
+
 .detail-head.head-ended {
     background: linear-gradient(140deg, #4a5b75 0%, #64758f 100%);
     box-shadow: none;
@@ -427,6 +431,12 @@ login-panel {
     background: rgba(255, 255, 255, 0.16);
 }
 
+/* 「其他」自定义训练类型 */
+.type-chip-other {
+    color: #d7f5ec;
+    background: rgba(42, 157, 143, 0.38);
+}
+
 .dh-boat {
     margin-left: 12rpx;
     color: #e4d7ee;
@@ -802,4 +812,20 @@ login-panel {
 .qr-actions {
     display: flex;
     margin-top: 24rpx;
+}
+
+/* ---------- 游客浏览（先体验后登录） ---------- */
+.login-mask {
+    z-index: 90;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-sheet {
+    width: 86%;
+    max-width: 640rpx;
+    padding: 34rpx 36rpx 44rpx;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 32rpx;
 }

@@ -6,7 +6,9 @@ Page({
     data: {
         t: {},
         lang: 'zh',
-        viewState: 'checking', // checking / signed-out / loading / ready / empty / error
+        viewState: 'checking', // checking / loading / ready / empty / error
+        guest: false, // 游客态：未登录也可浏览，报名等操作前引导登录
+        loginOpen: false, // 登录弹层
         todayLabel: '',
         myName: '',
         stats: { openCount: 0, seatsLeft: 0, myCount: 0, waitCount: 0 },
@@ -27,6 +29,18 @@ Page({
         this.restore();
     },
 
+    onShareAppMessage() {
+        return {
+            title: i18n.t('shareIndexTitle'),
+            desc: i18n.t('shareIndexDesc'),
+            path: '/pages/index/index',
+        };
+    },
+
+    onShareTimeline() {
+        return { title: i18n.t('shareIndexTitle'), query: '' };
+    },
+
     onPullDownRefresh() {
         const that = this;
         this.restore().then(function () { wx.stopPullDownRefresh(); });
@@ -44,24 +58,22 @@ Page({
         // 已有内容时静默刷新，不再把整页清成转圈；首次进入才显示检查/加载态
         const hasContent = this.data.viewState === 'ready' || this.data.viewState === 'empty';
         if (!hasContent) this.setData({ viewState: 'checking', t: i18n.dict(), lang: i18n.getLang() });
-        const signed = await store.isSignedIn();
-        if (!signed) {
-            this.setData({ viewState: 'signed-out', myName: '', sessions: [], past: [], demand: [] });
-            return;
-        }
+        // 游客也可浏览（审核要求：先体验功能服务，再自行选择授权登录）。
+        // 场次/教练/会员/报名/候补表对 anon 开放只读，未登录直接加载目录，登录后走同一视图。
         this.load();
     },
 
     async load() {
         const hasContent = this.data.viewState === 'ready' || this.data.viewState === 'empty';
         if (!hasContent) this.setData({ viewState: 'loading' });
+        const signed = await store.isSignedIn();
         // 会话、本人资料均有缓存：此处只并发发起真正需要的业务请求（原实现串行等待 getMyName）
         const [catRes, signupsRes, waitRes, myWaitRes, myName] = await Promise.all([
             store.loadCatalog(),
             store.getAllSignups(),
             store.getAllWaitlist(),
-            store.getMyWaitIds(),
-            store.getMyName(),
+            signed ? store.getMyWaitIds() : Promise.resolve({ data: [], error: null }),
+            signed ? store.getMyName() : Promise.resolve({ data: '', error: null }),
         ]);
         if (catRes.error || signupsRes.error || waitRes.error) {
             const fails = [catRes.error, signupsRes.error, waitRes.error].filter(function (e) { return !!e; });
@@ -119,6 +131,7 @@ Page({
         });
         this.setData({
             viewState: (all.main.length > 0 || all.past.length > 0) ? 'ready' : 'empty',
+            guest: !signed,
             todayLabel: all.today.slice(5).replace('-', '/'),
             myName: myName,
             stats: { openCount: openCount, seatsLeft: seatsLeft, myCount: mine.totalCount, waitCount: waitCount },
@@ -132,6 +145,15 @@ Page({
             catalog: catalog,
             errorDetail: '',
         });
+    },
+
+    // 游客点「立即登录」：打开登录弹层（login-panel 移入 mask，按需出现）
+    openLogin() {
+        this.setData({ loginOpen: true });
+    },
+
+    closeLogin() {
+        this.setData({ loginOpen: false });
     },
 
     switchFilter(e) {
@@ -155,6 +177,7 @@ Page({
 
     onSignedIn() {
         getApp().resetSession();
+        this.setData({ loginOpen: false });
         this.restore();
     },
 
@@ -164,9 +187,19 @@ Page({
         wx.navigateTo({ url: '/pages/session/session?id=' + id });
     },
 
+    // 全局下探：点击报名头像打开公开个人主页（catchtap 不触发场次跳转）
+    goProfile(event) {
+        const id = event.currentTarget.dataset.pid;
+        if (!id) return;
+        wx.navigateTo({ url: '/pages/profile/profile?id=' + id });
+    },
+
     goMine() {
         wx.switchTab({ url: '/pages/mine/mine' });
     },
+
+    // 弹层内容区点击不冒泡关闭
+    noopLogin() {},
 
     goAdmin() {
         wx.navigateTo({ url: '/pages/admin/admin' });
